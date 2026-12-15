@@ -24,7 +24,7 @@
         <p id="auth-subtitle" class="text-slate-400 text-sm mt-1">Connecte-toi pour accéder au repêchage en direct.</p>
       </div>
 
-      <!-- FORMULAIRE PRINCIPAL (COURRIEL + MOT DE PASSE SUR LA MÊME PAGE) -->
+      <!-- FORMULAIRE PRINCIPAL -->
       <form id="login-main-form" class="space-y-4">
         <div>
           <label class="block text-xs uppercase text-slate-400 mb-1">Courriel</label>
@@ -48,7 +48,7 @@
         <button type="submit" id="login-submit-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg text-sm transition">Se connecter</button>
       </form>
 
-      <!-- ÉTAPE PREMIÈRE CONNEXION (SI MOT DE PASSE LAISSÉ VIDE PAR UN CAPITAINE AUTORISÉ) -->
+      <!-- ÉTAPE PREMIÈRE CONNEXION -->
       <form id="step2-setup-form" class="hidden space-y-4 border-t border-slate-800 pt-4">
         <div class="bg-emerald-950/50 border border-emerald-800/70 rounded-lg p-3 text-xs text-emerald-300">
           Bienvenue <strong id="setup-welcome-name"></strong> ! Définis ton mot de passe personnel pour activer ton accès.
@@ -71,7 +71,7 @@
         </div>
       </form>
 
-      <!-- INITIALISATION PREMIER ADMIN (AFFICHÉ SEULEMENT SI AUCUN ADMIN N'EXISTE ENCORE) -->
+      <!-- INITIALISATION PREMIER ADMIN -->
       <div id="first-admin-box" class="hidden border-t border-slate-800 pt-4">
         <p class="text-xs text-amber-400 mb-2">Configuration initiale : Aucun administrateur détecté.</p>
         <button type="button" onclick="openModal('modal-first-admin')" class="w-full bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-600/50 py-2 rounded-lg text-xs font-semibold">Créer le compte Administrateur</button>
@@ -95,22 +95,47 @@
     </div>
   </div>
 
-  <!-- BARRE SUPÉRIEURE -->
-  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+  <!-- NOUVELLE BARRE SUPÉRIEURE : PRÉSENCE EN DIRECT & KICK-OUT -->
+  <div id="presence-bar" class="bg-slate-950 border-b border-slate-800/90 px-4 py-1.5 flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
+    <div class="flex items-center gap-2 shrink-0">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">En ligne (<span id="online-count">0</span>) :</span>
+    </div>
+    <div id="online-users-list" class="flex items-center gap-2 flex-1 overflow-x-auto py-0.5"></div>
+  </div>
+
+  <!-- BARRE DE NAVIGATION PRINCIPALE & TIMER -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
     <div class="flex items-center gap-3 flex-wrap">
       <div>
         <span id="header-tournament-name" class="text-lg font-bold tracking-tight text-white">🏒 Repêchage Live</span>
         <span id="header-tournament-dates" class="text-[11px] text-slate-400 ml-2"></span>
       </div>
       <span id="round-display-badge" class="text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Ronde #1</span>
+
+      <!-- AFFICHEUR TIMER DE SÉLECTION -->
+      <div id="draft-timer-box" class="flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1">
+        <span class="text-[11px] text-slate-400 uppercase font-semibold">⏱️ Choix :</span>
+        <span id="timer-team-label" class="text-xs font-bold text-amber-300 truncate max-w-[160px]">En attente</span>
+        <span id="timer-countdown" class="font-mono text-sm font-black text-emerald-400 px-1.5 py-0.5 rounded bg-slate-900">02:00</span>
+        <div id="admin-timer-controls" class="hidden flex items-center gap-1 ml-1 border-l border-slate-800 pl-2">
+          <button onclick="startOrResumeTimer()" title="Démarrer / Reprendre le chrono" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded">▶</button>
+          <button onclick="pauseDraftTimer()" title="Pause" class="bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded">⏸</button>
+          <button onclick="resetDraftTimer()" title="Réinitialiser le chrono" class="bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">↺</button>
+        </div>
+      </div>
+
       <span id="user-badge" class="text-xs px-2.5 py-1 rounded-full font-semibold bg-slate-800 text-slate-300">Chargement...</span>
     </div>
 
-    <!-- CONTRÔLES ADMIN UNIQUEMENT (MASQUÉS POUR LES CAPITAINES) -->
+    <!-- CONTRÔLES ADMIN UNIQUEMENT -->
     <div id="admin-controls" class="hidden flex flex-wrap items-center gap-2">
-      <div class="flex items-center bg-slate-800 border border-emerald-600/50 rounded-lg overflow-hidden">
-        <button onclick="advanceDraftRound()" id="btn-next-round" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 transition">Ronde #1 ➔ Passer Ronde #2</button>
-        <button onclick="resetDraftRound()" title="Remettre à la Ronde #1" class="px-2 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-slate-700">↺</button>
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center bg-slate-800 border border-emerald-600/50 rounded-lg overflow-hidden">
+          <button onclick="advanceDraftRound()" id="btn-next-round" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 transition">Ronde #1 ➔ Passer Ronde #2</button>
+          <button onclick="resetDraftRound()" title="Remettre à la Ronde #1" class="px-2 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-slate-700">↺</button>
+        </div>
+        <button onclick="masterResetTournament()" title="Master Reset : remet la ronde à #1, vide la liste de gauche et vide toutes les équipes" class="bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg border border-red-400/50 shadow transition">⚠️ Master Reset</button>
       </div>
       <button onclick="openModal('modal-tournament')" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">🏆 Liste des tournois</button>
       <button onclick="openModal('modal-player')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">+ Joueur / Import</button>
@@ -167,27 +192,27 @@
 
   <!-- MODAL 1 : LISTE DES TOURNOIS & CONFIGURATION GRAND FORMAT -->
   <div id="modal-tournament" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-5xl w-full h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-5xl w-full h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-4 shrink-0">
         <div>
           <h3 class="font-bold text-xl text-amber-400">🏆 Liste des Tournois & Paramètres</h3>
-          <p class="text-xs text-slate-400">Sélectionne un tournoi pour modifier sa configuration, assigner les capitaines ou dupliquer un tournoi existant.</p>
+          <p class="text-xs text-slate-400">Configure les règles du tournoi, le chronomètre de sélection et l'assignation des capitaines.</p>
         </div>
         <button onclick="closeModal('modal-tournament')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-sm font-bold">✕ Fermer</button>
       </div>
 
       <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-y-auto pt-4">
         <!-- COLONNE GAUCHE : LISTE DES TOURNOIS -->
-        <div class="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+        <div class="lg:col-span-4 bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
           <div class="flex justify-between items-center">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Mes Tournois</h4>
-            <button type="button" onclick="createNewTournament()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">+ Nouveau Tournoi</button>
+            <button type="button" onclick="createNewTournament()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">+ Nouveau</button>
           </div>
           <div id="tournaments-list-cards" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
         </div>
 
         <!-- COLONNE DROITE : CONFIGURATION DU TOURNOI SÉLECTIONNÉ -->
-        <div class="lg:col-span-7 bg-slate-950/60 border border-slate-800 rounded-xl p-5 overflow-y-auto">
+        <div class="lg:col-span-8 bg-slate-950/60 border border-slate-800 rounded-xl p-5 overflow-y-auto">
           <div class="flex justify-between items-center mb-4">
             <h4 class="text-sm font-bold text-white">Paramètres du tournoi sélectionné</h4>
             <span id="editing-tournament-badge" class="text-[11px] bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-500/30"></span>
@@ -210,18 +235,22 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Nombre d'équipes</label>
                 <input type="number" id="cfg-nb-equipes" min="2" max="24" value="8" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
               </div>
               <div>
-                <label class="block text-xs text-slate-400 mb-1">Max joueurs / équipe</label>
+                <label class="block text-xs text-slate-400 mb-1">Max joueurs / éq.</label>
                 <input type="number" id="cfg-max-joueurs" min="1" max="50" value="10" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
               </div>
               <div>
-                <label class="block text-xs text-slate-400 mb-1">Plafond Valeur max (0 = ∞)</label>
+                <label class="block text-xs text-slate-400 mb-1">Plafond Valeur (0=∞)</label>
                 <input type="number" id="cfg-max-valeur" min="0" value="50" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Timer choix (sec.)</label>
+                <input type="number" id="cfg-timer-sec" min="10" max="900" value="120" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
               </div>
             </div>
 
@@ -231,16 +260,19 @@
                 <label class="text-xs font-bold uppercase text-emerald-400">Barème Cotes → Valeurs (Glisser ⋮⋮ pour ordonner)</label>
                 <button type="button" onclick="addCoteMappingRow()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded">+ Ajouter palier</button>
               </div>
-              <div id="cote-scale-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+              <div id="cote-scale-list" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
             </div>
 
             <!-- Assignation des capitaines & couleurs par équipe pour CE tournoi -->
             <div class="border-t border-slate-800 pt-4 space-y-2">
-              <div class="flex justify-between items-center">
-                <label class="text-xs font-bold uppercase text-purple-400">Assignation Capitaines & Couleurs (Équipes du tournoi)</label>
-                <span class="text-[11px] text-slate-400">Enregistre si tu changes le nb d'équipes</span>
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <label class="text-xs font-bold uppercase text-purple-400">Assignation Capitaines & Couleurs</label>
+                <label class="inline-flex items-center gap-2 text-xs text-slate-300 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg cursor-pointer">
+                  <input type="checkbox" id="cfg-allow-multi-team" onchange="refreshCaptainDropdowns()" class="rounded bg-slate-800 border-slate-600 text-purple-500" />
+                  <span>Un capitaine peut gérer plusieurs équipes</span>
+                </label>
               </div>
-              <div id="tournament-teams-assign-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+              <div id="tournament-teams-assign-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
             </div>
 
             <div class="pt-2 flex gap-2">
@@ -305,13 +337,13 @@
     </div>
   </div>
 
-  <!-- MODAL 3 : GESTION DES COMPTES CAPITAINES (BASE GLOBALE) -->
+  <!-- MODAL 3 : GESTION DES COMPTES CAPITAINES & SUSPENSION -->
   <div id="modal-captain" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-4xl w-full h-[80vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-4xl w-full h-[82vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-4 shrink-0">
         <div>
-          <h3 class="font-bold text-xl text-purple-400">👥 Répertoire des Capitaines</h3>
-          <p class="text-xs text-slate-400">Ajoute les capitaines autorisés à se connecter. L'assignation aux équipes se fait dans « Liste des tournois ».</p>
+          <h3 class="font-bold text-xl text-purple-400">👥 Répertoire des Capitaines & Suspensions</h3>
+          <p class="text-xs text-slate-400">Ajoute, modifie ou suspends à vie un capitaine (case à cocher « Suspendu »).</p>
         </div>
         <button onclick="closeModal('modal-captain')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-sm font-bold">✕ Fermer</button>
       </div>
@@ -333,6 +365,10 @@
               <label class="block text-xs text-slate-400 mb-1">Courriel du capitaine</label>
               <input type="email" id="cap-email" required placeholder="bobby@exemple.com" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
             </div>
+            <label class="inline-flex items-center gap-2 text-xs text-red-300 bg-red-950/30 border border-red-900/50 px-3 py-2 rounded-lg w-full cursor-pointer">
+              <input type="checkbox" id="cap-suspended" class="rounded bg-slate-800 border-red-700 text-red-600" />
+              <span>Suspendre ce capitaine (blocage à vie)</span>
+            </label>
             <button type="submit" id="cap-submit-btn" class="w-full bg-purple-600 hover:bg-purple-500 py-2.5 rounded-lg text-xs font-bold text-white">Enregistrer le capitaine</button>
           </form>
         </div>
@@ -352,7 +388,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4 : ROULETTE DE TIRAGE AU SORT EN CAS D'ÉGALITÉ (ÉLIMINATOIRE EN CASCADE) -->
+  <!-- MODAL 4 : ROULETTE DE TIRAGE AU SORT EN CAS D'ÉGALITÉ -->
   <div id="modal-tiebreaker" class="fixed inset-0 bg-black/85 hidden items-center justify-center z-50 p-4">
     <div class="bg-slate-900 border-2 border-amber-500/70 rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-5 text-center">
       <div>
@@ -395,6 +431,8 @@
     let currentUserProfile = null;
     let pendingAuthEmail = "";
     let pendingInviteData = null;
+    let presenceInterval = null;
+    let localTimerInterval = null;
 
     let activeTournamentId = "default";
     let editingTournamentId = "default";
@@ -405,8 +443,16 @@
       nbEquipes: 8,
       maxJoueurs: 10,
       maxValeur: 50,
+      timerSeconds: 120,
+      allowMultiTeamCaptain: false,
       currentRound: 1,
       teamOrder: [],
+      timerState: {
+        running: false,
+        endTime: null,
+        remainingSec: 120,
+        teamLabel: ""
+      },
       coteScale: [
         { cote: "A", valeur: 10 },
         { cote: "B", valeur: 7 },
@@ -419,6 +465,7 @@
     let allPlayers = [];
     let allTeams = [];
     let allInvites = [];
+    let onlineSessions = [];
 
     const DEFAULT_IMPORT_COLUMNS = ["Prénom", "Nom", "Position", "Âge", "Latéralité", "Ta cote", "Valeur", "Capitaine", "Commentaire"];
     let importColumns = [...DEFAULT_IMPORT_COLUMNS];
@@ -437,6 +484,32 @@
       } catch (_) {}
     }
     checkIfAdminExists();
+
+    // --- VÉRIFICATION SUSPENSION À VIE & KICK-OUT 12 HEURES ---
+    async function checkAccessRestrictions(email) {
+      const cleanEmail = (email || "").trim().toLowerCase();
+      if (!cleanEmail) return null;
+
+      // 1. Vérifier kick-out (ban temporaire de 12 heures)
+      const kickSnap = await getDoc(doc(db, "kicks", cleanEmail));
+      if (kickSnap.exists()) {
+        const until = Number(kickSnap.data().until) || 0;
+        if (Date.now() < until) {
+          const remainingMs = until - Date.now();
+          const hrs = Math.floor(remainingMs / 3600000);
+          const mins = Math.ceil((remainingMs % 3600000) / 60000);
+          return `Accès bloqué : tu as été expulsé par l'administrateur. Réessaie dans ${hrs}h ${mins}min.`;
+        }
+      }
+
+      // 2. Vérifier suspension permanente (à vie tant que non décochée par l'admin)
+      const inviteSnap = await getDoc(doc(db, "invites", cleanEmail));
+      if (inviteSnap.exists() && inviteSnap.data().suspended === true) {
+        return "Ton compte capitaine est suspendu par l'administrateur.";
+      }
+
+      return null;
+    }
 
     // --- CONNEXION UNIFIÉE ---
     window.cancelFirstSetup = () => {
@@ -458,6 +531,13 @@
       btn.textContent = "Connexion...";
 
       try {
+        const restrictionMsg = await checkAccessRestrictions(email);
+        if (restrictionMsg) {
+          errEl.textContent = restrictionMsg;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
         await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
         if (remember) {
           localStorage.setItem("repechage_saved_email", email);
@@ -546,24 +626,39 @@
           role: "admin",
           equipeId: null
         });
-        await ensureTournamentSetup("default", { nom: "Tournoi Fête Adulte", nbEquipes: 8, maxJoueurs: 10, maxValeur: 50 });
+        await ensureTournamentSetup("default", { nom: "Tournoi Fête Adulte", nbEquipes: 8, maxJoueurs: 10, maxValeur: 50, timerSeconds: 120 });
         window.closeModal('modal-first-admin');
       } catch (err) {
         alert("Erreur : " + err.message);
       }
     });
 
-    document.getElementById('logout-btn').addEventListener('click', () => {
+    async function cleanupAndSignOut() {
+      if (presenceInterval) clearInterval(presenceInterval);
+      if (currentUserProfile?.uid) {
+        try { await deleteDoc(doc(db, "presence", currentUserProfile.uid)); } catch (_) {}
+      }
       window.cancelFirstSetup();
-      signOut(auth);
-    });
+      await signOut(auth);
+    }
 
-    // --- SESSION UTILISATEUR CONNECTÉ ---
+    document.getElementById('logout-btn').addEventListener('click', cleanupAndSignOut);
+
+    // --- SESSION UTILISATEUR CONNECTÉ & PRÉSENCE EN DIRECT ---
     onAuthStateChanged(auth, async (user) => {
       const authScreen = document.getElementById('auth-screen');
       if (!user) {
         authScreen.classList.remove('hidden');
         currentUserProfile = null;
+        if (presenceInterval) clearInterval(presenceInterval);
+        return;
+      }
+
+      // Vérifie immédiatement si l'utilisateur est suspendu ou kické
+      const restrictionMsg = await checkAccessRestrictions(user.email);
+      if (restrictionMsg) {
+        alert(restrictionMsg);
+        await cleanupAndSignOut();
         return;
       }
 
@@ -595,10 +690,199 @@
         : "text-xs px-2.5 py-1 rounded-full font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40";
 
       document.getElementById('admin-controls').classList.toggle('hidden', !isAdmin);
+      document.getElementById('admin-timer-controls').classList.toggle('hidden', !isAdmin);
       document.getElementById('btn-clear-pool').classList.toggle('hidden', !isAdmin);
 
+      startPresenceHeartbeat();
       await initActiveTournamentListener();
     });
+
+    function startPresenceHeartbeat() {
+      if (presenceInterval) clearInterval(presenceInterval);
+
+      const writePresence = async () => {
+        if (!currentUserProfile?.uid) return;
+        await setDoc(doc(db, "presence", currentUserProfile.uid), {
+          uid: currentUserProfile.uid,
+          email: (currentUserProfile.email || "").toLowerCase(),
+          nom: currentUserProfile.nom,
+          role: currentUserProfile.role,
+          lastSeen: Date.now()
+        });
+      };
+
+      writePresence();
+      presenceInterval = setInterval(writePresence, 20000);
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if (currentUserProfile?.uid) {
+        deleteDoc(doc(db, "presence", currentUserProfile.uid)).catch(() => {});
+      }
+    });
+
+    function renderPresenceBar() {
+      const list = document.getElementById('online-users-list');
+      const countEl = document.getElementById('online-count');
+      if (!list) return;
+
+      const now = Date.now();
+      // Considère en ligne tout utilisateur ayant envoyé un battement dans les 60 dernières secondes
+      const activeUsers = onlineSessions.filter(s => (now - (Number(s.lastSeen) || 0)) < 60000);
+      countEl.textContent = activeUsers.length;
+      list.innerHTML = '';
+
+      const isAdmin = currentUserProfile?.role === 'admin';
+
+      activeUsers.forEach(u => {
+        const isKnownCap = allInvites.some(inv => inv.email === u.email);
+        const isUserAdmin = u.role === 'admin';
+        const isIntruder = !isUserAdmin && !isKnownCap;
+
+        const pill = document.createElement('div');
+        pill.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] border shrink-0 ${
+          isIntruder
+            ? 'bg-red-950/80 border-red-500 text-red-200 font-bold'
+            : isUserAdmin
+              ? 'bg-amber-500/15 border-amber-500/40 text-amber-300 font-semibold'
+              : 'bg-slate-800 border-slate-700 text-slate-200'
+        }`;
+
+        const roleTag = isUserAdmin ? ' (admin)' : isIntruder ? ' ⚠️ Intrus' : '';
+        const canKick = isAdmin && u.uid !== currentUserProfile?.uid;
+
+        pill.innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full ${isIntruder ? 'bg-red-500' : 'bg-emerald-400'}"></span>
+          <span>${u.nom}${roleTag}</span>
+          ${canKick ? `<button type="button" onclick="kickOutUser('${u.uid}', '${u.email}', '${u.nom.replace(/'/g, "\'")}')" title="Expulser (blocage 12 heures)" class="ml-1 bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold px-1.5 py-0 rounded">Kick</button>` : ''}
+        `;
+        list.appendChild(pill);
+      });
+    }
+
+    window.kickOutUser = async (uid, email, nom) => {
+      if (currentUserProfile?.role !== 'admin') return;
+      if (!confirm(`Expulser ${nom} (${email}) ? Il sera déconnecté immédiatement et bloqué pendant 12 heures.`)) return;
+
+      const cleanEmail = (email || "").trim().toLowerCase();
+      const twelveHoursMs = 12 * 60 * 60 * 1000;
+
+      if (cleanEmail) {
+        await setDoc(doc(db, "kicks", cleanEmail), {
+          email: cleanEmail,
+          nom,
+          until: Date.now() + twelveHoursMs
+        });
+      }
+      await deleteDoc(doc(db, "presence", uid));
+    };
+
+    // --- GESTION DU TIMER DE SÉLECTION ---
+    function getNextPickingTeam() {
+      const curRound = Number(tournamentConfig.currentRound) || 1;
+      const customOrder = Array.isArray(tournamentConfig.teamOrder) ? tournamentConfig.teamOrder : [];
+      const orderedTeams = [...allTeams].sort((a, b) => {
+        if (customOrder.length > 0) {
+          const idxA = customOrder.indexOf(a.id);
+          const idxB = customOrder.indexOf(b.id);
+          if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        }
+        return (a.ordre || 99) - (b.ordre || 99);
+      });
+
+      // Retourne la première équipe dans l'ordre de la ronde qui n'a pas encore fait son choix
+      return orderedTeams.find(team => {
+        const roster = allPlayers.filter(p => p.equipeId === team.id);
+        return !roster.some(p => Number(p.draftRound) === curRound);
+      }) || null;
+    }
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplayUI() {
+      const ts = tournamentConfig.timerState || {};
+      const defaultSec = Number(tournamentConfig.timerSeconds) || 120;
+      const nextTeam = getNextPickingTeam();
+
+      const labelEl = document.getElementById('timer-team-label');
+      const countEl = document.getElementById('timer-countdown');
+      if (!labelEl || !countEl) return;
+
+      if (nextTeam) {
+        const capTxt = nextTeam.capitaineNom ? ` - ${nextTeam.capitaineNom}` : '';
+        labelEl.textContent = `Équipe #${nextTeam.ordre}${capTxt}`;
+      } else {
+        labelEl.textContent = "Ronde complétée";
+      }
+
+      let remaining = defaultSec;
+      if (ts.running && ts.endTime) {
+        remaining = Math.max(0, Math.ceil((Number(ts.endTime) - Date.now()) / 1000));
+      } else if (typeof ts.remainingSec === 'number') {
+        remaining = ts.remainingSec;
+      }
+
+      countEl.textContent = formatSeconds(remaining);
+      if (remaining === 0) {
+        countEl.className = "font-mono text-sm font-black text-red-400 px-1.5 py-0.5 rounded bg-red-950/60 animate-pulse";
+      } else if (remaining <= 15 && ts.running) {
+        countEl.className = "font-mono text-sm font-black text-amber-400 px-1.5 py-0.5 rounded bg-amber-950/50";
+      } else {
+        countEl.className = "font-mono text-sm font-black text-emerald-400 px-1.5 py-0.5 rounded bg-slate-900";
+      }
+    }
+
+    if (localTimerInterval) clearInterval(localTimerInterval);
+    localTimerInterval = setInterval(updateTimerDisplayUI, 500);
+
+    window.startOrResumeTimer = async () => {
+      if (currentUserProfile?.role !== 'admin') return;
+      const ts = tournamentConfig.timerState || {};
+      const defaultSec = Number(tournamentConfig.timerSeconds) || 120;
+      const rem = (typeof ts.remainingSec === 'number' && ts.remainingSec > 0) ? ts.remainingSec : defaultSec;
+
+      await updateDoc(doc(db, "tournois", activeTournamentId), {
+        timerState: {
+          running: true,
+          endTime: Date.now() + rem * 1000,
+          remainingSec: rem
+        }
+      });
+    };
+
+    window.pauseDraftTimer = async () => {
+      if (currentUserProfile?.role !== 'admin') return;
+      const ts = tournamentConfig.timerState || {};
+      const defaultSec = Number(tournamentConfig.timerSeconds) || 120;
+      const rem = (ts.running && ts.endTime)
+        ? Math.max(0, Math.ceil((Number(ts.endTime) - Date.now()) / 1000))
+        : (ts.remainingSec ?? defaultSec);
+
+      await updateDoc(doc(db, "tournois", activeTournamentId), {
+        timerState: {
+          running: false,
+          endTime: null,
+          remainingSec: rem
+        }
+      });
+    };
+
+    window.resetDraftTimer = async (autoStart = false) => {
+      if (currentUserProfile?.role !== 'admin') return;
+      const defaultSec = Number(tournamentConfig.timerSeconds) || 120;
+      await updateDoc(doc(db, "tournois", activeTournamentId), {
+        timerState: {
+          running: autoStart,
+          endTime: autoStart ? Date.now() + defaultSec * 1000 : null,
+          remainingSec: defaultSec
+        }
+      });
+    };
 
     // --- GESTION DES TOURNOIS ---
     async function syncTeamsCount(tId, targetCount) {
@@ -612,7 +896,7 @@
         if (!existingIds.includes(eqId)) {
           batch.set(doc(db, "tournois", tId, "equipes", eqId), {
             id: eqId,
-            nom: `Équipe ${i}`,
+            nom: `Équipe #${i}`,
             ordre: i,
             couleur: defaultColors[(i - 1) % defaultColors.length]
           });
@@ -631,6 +915,7 @@
       const tRef = doc(db, "tournois", tId);
       const tSnap = await getDoc(tRef);
       const nbEq = Number(customData.nbEquipes) || 8;
+      const tSec = Number(customData.timerSeconds) || 120;
       if (!tSnap.exists()) {
         await setDoc(tRef, {
           id: tId,
@@ -640,8 +925,11 @@
           nbEquipes: nbEq,
           maxJoueurs: Number(customData.maxJoueurs) || 10,
           maxValeur: Number(customData.maxValeur) ?? 50,
+          timerSeconds: tSec,
+          allowMultiTeamCaptain: Boolean(customData.allowMultiTeamCaptain),
           currentRound: 1,
           teamOrder: [],
+          timerState: { running: false, endTime: null, remainingSec: tSec },
           coteScale: customData.coteScale || [
             { cote: "A", valeur: 10 },
             { cote: "B", valeur: 7 },
@@ -660,6 +948,28 @@
     let unsubChat = null;
 
     async function initActiveTournamentListener() {
+      // Écoute les présences en direct + détection immédiate de kick-out
+      onSnapshot(collection(db, "presence"), (snap) => {
+        onlineSessions = snap.docs.map(d => d.data());
+        renderPresenceBar();
+      });
+
+      if (currentUserProfile?.email) {
+        onSnapshot(doc(db, "kicks", currentUserProfile.email.toLowerCase()), async (snap) => {
+          if (snap.exists() && Date.now() < Number(snap.data().until)) {
+            alert("Tu as été expulsé par l'administrateur (blocage de 12 heures).");
+            await cleanupAndSignOut();
+          }
+        });
+
+        onSnapshot(doc(db, "invites", currentUserProfile.email.toLowerCase()), async (snap) => {
+          if (snap.exists() && snap.data().suspended === true && currentUserProfile?.role !== 'admin') {
+            alert("Ton compte capitaine a été suspendu par l'administrateur.");
+            await cleanupAndSignOut();
+          }
+        });
+      }
+
       onSnapshot(collection(db, "tournois"), (snap) => {
         allTournaments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderTournamentsListModal();
@@ -680,6 +990,7 @@
       onSnapshot(collection(db, "invites"), (snap) => {
         allInvites = snap.docs.map(d => d.data());
         renderCaptainsListModal();
+        renderPresenceBar();
       });
 
       onSnapshot(doc(db, "config", "import"), (snap) => {
@@ -715,17 +1026,20 @@
           if (editingTournamentId === tId) {
             loadTournamentIntoEditor(tournamentConfig);
           }
+          updateTimerDisplayUI();
           renderBoard();
         }
       });
 
       unsubTeams = onSnapshot(query(collection(db, "tournois", tId, "equipes"), orderBy("ordre", "asc")), (snap) => {
         allTeams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateTimerDisplayUI();
         renderBoard();
       });
 
       unsubPlayers = onSnapshot(collection(db, "tournois", tId, "joueurs"), (snap) => {
         allPlayers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateTimerDisplayUI();
         renderBoard();
       });
 
@@ -737,9 +1051,23 @@
           const isMe = m.uid === currentUserProfile?.uid;
           const div = document.createElement('div');
           div.className = `p-2.5 rounded-lg ${isMe ? 'bg-blue-900/40 border border-blue-800 ml-4' : 'bg-slate-800 mr-4'}`;
+
+          // Formatage auteur :
+          // - Si admin : "Nom (admin)"
+          // - Si capitaine : couleur de son équipe, nom complet et # de son équipe
+          let authorHeaderHtml = '';
+          if (m.role === 'admin') {
+            authorHeaderHtml = `<span class="font-bold text-amber-400">${m.auteur} (admin)</span>`;
+          } else {
+            const capTeam = allTeams.find(t => t.capitaineEmail === m.email || t.id === m.equipeId);
+            const teamColor = capTeam?.couleur || m.couleur || '#34d399';
+            const teamNumTxt = capTeam ? ` — Équipe #${capTeam.ordre}` : (m.teamNum ? ` — Équipe #${m.teamNum}` : '');
+            authorHeaderHtml = `<span class="font-bold" style="color:${teamColor}">${m.auteur}${teamNumTxt}</span>`;
+          }
+
           div.innerHTML = `
             <div class="flex justify-between items-center text-[11px] mb-1">
-              <span class="font-bold" style="color:${m.couleur || (m.role === 'admin' ? '#fbbf24' : '#34d399')}">${m.auteur}</span>
+              ${authorHeaderHtml}
             </div>
             <p class="text-slate-200 text-xs break-words">${m.texte}</p>
           `;
@@ -749,7 +1077,45 @@
       });
     }
 
-    // --- GESTION DES RONDES & ROULETTE D'ÉGALITÉ EN CASCADE (3 ÉQUIPES ET PLUS) ---
+    // --- MASTER RESET & GESTION DES RONDES ---
+    window.masterResetTournament = async () => {
+      if (currentUserProfile?.role !== 'admin') return;
+      if (!confirm("⚠️ MASTER RESET : Cela va remettre la ronde à #1, vider toute la liste des joueurs à gauche ET vider toutes les équipes. Continuer ?")) return;
+
+      const batch = writeBatch(db);
+      allPlayers.forEach(p => {
+        batch.delete(doc(db, "tournois", activeTournamentId, "joueurs", p.id));
+      });
+
+      const defaultSec = Number(tournamentConfig.timerSeconds) || 120;
+      batch.update(doc(db, "tournois", activeTournamentId), {
+        currentRound: 1,
+        teamOrder: [],
+        timerState: { running: false, endTime: null, remainingSec: defaultSec }
+      });
+
+      await batch.commit();
+    };
+
+    window.clearSingleTeam = async (teamId, teamLabel) => {
+      if (currentUserProfile?.role !== 'admin') return;
+      const roster = allPlayers.filter(p => p.equipeId === teamId);
+      if (roster.length === 0) {
+        alert("Cette équipe est déjà vide.");
+        return;
+      }
+      if (!confirm(`Vider tous les joueurs (${roster.length}) de ${teamLabel} et les remettre dans la liste disponible ?`)) return;
+
+      const batch = writeBatch(db);
+      roster.forEach(p => {
+        batch.update(doc(db, "tournois", activeTournamentId, "joueurs", p.id), {
+          equipeId: "",
+          draftRound: null
+        });
+      });
+      await batch.commit();
+    };
+
     function getOrdinalSuffix(n) {
       if (n === 1) return "1st";
       if (n === 2) return "2nd";
@@ -796,11 +1162,14 @@
         }
       });
 
+      const defaultSec = Number(tournamentConfig.timerSeconds) || 120;
+
       if (tieGroups.length === 0) {
         teamsWithPoints.sort((a, b) => a.totalPoints - b.totalPoints || a.ordre - b.ordre);
         await updateDoc(doc(db, "tournois", activeTournamentId), {
           currentRound: nextRound,
-          teamOrder: teamsWithPoints.map(t => t.id)
+          teamOrder: teamsWithPoints.map(t => t.id),
+          timerState: { running: true, endTime: Date.now() + defaultSec * 1000, remainingSec: defaultSec }
         });
         return;
       }
@@ -823,7 +1192,7 @@
       const totalInGroup = currentGroup.resolvedIds.length + currentGroup.remainingTeams.length;
 
       document.getElementById('tb-progress-badge').textContent = `Groupe ${currentTieIndex + 1}/${tieGroups.length} • Position ${rankBeingDecided} sur ${totalInGroup}`;
-      document.getElementById('tb-subtitle').innerHTML = `Égalité à <strong class="text-amber-400">${currentGroup.points} pts</strong> (${currentGroup.remainingTeams.length} équipes restantes). Clique sur <strong>GO</strong> pour tirer au sort qui obtient la <strong>${rankBeingDecided}e place</strong> du groupe !`;
+      document.getElementById('tb-subtitle').innerHTML = `Égalité à <strong class="text-amber-400">${currentGroup.points} pts</strong> (${currentGroup.remainingTeams.length} équipes restantes). Clique sur <strong>GO</strong> pour tirer au sort qui obtient la <strong>${rankBeingDecided}e place</strong> !`;
 
       const resBanner = document.getElementById('tb-result-banner');
       resBanner.classList.add('hidden');
@@ -838,7 +1207,7 @@
       slotsBox.innerHTML = '';
 
       currentGroup.remainingTeams.forEach((team, idx) => {
-        const capLabel = team.capitaineNom ? ` • Cap. ${team.capitaineNom}` : '';
+        const capLabel = team.capitaineNom ? ` – ${team.capitaineNom}` : '';
         const div = document.createElement('div');
         div.id = `tb-slot-${idx}`;
         div.className = "flex items-center justify-between px-4 py-3 rounded-xl bg-slate-800 border-2 border-slate-700 transition-all duration-100";
@@ -846,7 +1215,7 @@
           <div class="flex items-center gap-3 min-w-0">
             <span class="w-4 h-4 rounded-full shrink-0 border border-white/30" style="background:${team.couleur}"></span>
             <div class="text-left min-w-0">
-              <div class="text-sm font-extrabold text-white truncate">Équipe #${team.ordre} — ${team.nom}${capLabel}</div>
+              <div class="text-sm font-extrabold text-white truncate">Équipe #${team.ordre}${capLabel}</div>
               <div class="text-[11px] text-slate-400">${team.totalPoints} points</div>
             </div>
           </div>
@@ -871,7 +1240,6 @@
       goBtn.textContent = "Tirage en cours...";
       goBtn.classList.add('opacity-50', 'cursor-not-allowed');
 
-      // Tire au sort UNE équipe gagnante parmi les équipes encore à égalité
       const winnerIdx = Math.floor(Math.random() * teams.length);
 
       let step = 0;
@@ -911,7 +1279,6 @@
       const winnerTeam = currentGroup.remainingTeams[winnerIdx];
       const rankWon = currentGroup.resolvedIds.length + 1;
 
-      // Affiche visuellement le gagnant de ce tour de roulette
       currentGroup.remainingTeams.forEach((team, idx) => {
         const el = document.getElementById(`tb-slot-${idx}`);
         if (!el) return;
@@ -926,37 +1293,33 @@
         }
       });
 
-      // Retire le gagnant des équipes restantes et l'ajoute à l'ordre résolu
       currentGroup.resolvedIds.push(winnerTeam.id);
       currentGroup.remainingTeams.splice(winnerIdx, 1);
 
       const resBanner = document.getElementById('tb-result-banner');
+      const winCap = winnerTeam.capitaineNom ? ` (${winnerTeam.capitaineNom})` : '';
       if (currentGroup.remainingTeams.length > 1) {
-        resBanner.textContent = `🎉 Équipe #${winnerTeam.ordre} (${winnerTeam.nom}) prend la #${rankWon} place ! Il reste ${currentGroup.remainingTeams.length} équipes à départager...`;
+        resBanner.textContent = `🎉 Équipe #${winnerTeam.ordre}${winCap} prend la #${rankWon} place ! Il reste ${currentGroup.remainingTeams.length} équipes à départager...`;
       } else {
-        // S'il ne reste plus qu'une seule équipe dans ce groupe, son rang est automatiquement déterminé
         const lastTeam = currentGroup.remainingTeams[0];
         currentGroup.resolvedIds.push(lastTeam.id);
         currentGroup.remainingTeams = [];
-        resBanner.textContent = `🎉 Équipe #${winnerTeam.ordre} (${winnerTeam.nom}) passe devant Équipe #${lastTeam.ordre} (${lastTeam.nom}) !`;
+        resBanner.textContent = `🎉 Équipe #${winnerTeam.ordre}${winCap} passe devant Équipe #${lastTeam.ordre} !`;
       }
       resBanner.classList.remove('hidden');
 
       setTimeout(async () => {
-        // 1. S'il reste encore au moins 2 équipes à départager dans CE groupe (cas 3 équipes et plus), on continue le tirage !
         if (currentGroup.remainingTeams.length > 1) {
           openCurrentTiebreakerStep();
           return;
         }
 
-        // 2. Sinon, s'il y a un autre groupe de points à égalité (ex: 13 pts après 10 pts), on passe au groupe suivant
         if (currentTieIndex + 1 < tieGroups.length) {
           tiebreakerState.currentTieIndex++;
           openCurrentTiebreakerStep();
           return;
         }
 
-        // 3. Toutes les égalités sont dénouées : on reconstruit l'ordre complet et on passe à la ronde suivante
         const resolvedByPoints = new Map();
         tieGroups.forEach(g => resolvedByPoints.set(g.points, g.resolvedIds));
 
@@ -972,9 +1335,11 @@
         window.closeModal('modal-tiebreaker');
         tiebreakerState = null;
 
+        const defaultSec = Number(tournamentConfig.timerSeconds) || 120;
         await updateDoc(doc(db, "tournois", activeTournamentId), {
           currentRound: nextRound,
-          teamOrder: finalOrderIds
+          teamOrder: finalOrderIds,
+          timerState: { running: true, endTime: Date.now() + defaultSec * 1000, remainingSec: defaultSec }
         });
       }, 1800);
     }
@@ -982,13 +1347,15 @@
     window.resetDraftRound = async () => {
       if (currentUserProfile?.role !== 'admin') return;
       if (!confirm("Remettre le repêchage à la Ronde #1 (ordre initial des équipes) ?")) return;
+      const defaultSec = Number(tournamentConfig.timerSeconds) || 120;
       await updateDoc(doc(db, "tournois", activeTournamentId), {
         currentRound: 1,
-        teamOrder: []
+        teamOrder: [],
+        timerState: { running: false, endTime: null, remainingSec: defaultSec }
       });
     };
 
-    // --- LISTE DES TOURNOIS, ASSIGNATION CAPITAINES & DUPLICATION ---
+    // --- LISTE DES TOURNOIS, ASSIGNATION CAPITAINES (EXCLUSION AUTO) & DUPLICATION ---
     function renderTournamentsListModal() {
       const container = document.getElementById('tournaments-list-cards');
       if (!container) return;
@@ -1011,7 +1378,7 @@
             <h5 class="font-bold text-sm text-white truncate">${t.nom}</h5>
             ${isActive ? '<span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full shrink-0">Actif</span>' : ''}
           </div>
-          <div class="text-[11px] text-slate-400 mb-2.5">📅 ${dateStr} • ${t.nbEquipes || 8} équipes • Max ${t.maxJoueurs || 10} joueurs</div>
+          <div class="text-[11px] text-slate-400 mb-2.5">📅 ${dateStr} • ${t.nbEquipes || 8} éq. • ⏱️ ${t.timerSeconds || 120}s</div>
           <div class="flex gap-2">
             ${!isActive ? `<button type="button" onclick="event.stopPropagation(); activateTournament('${t.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold px-2.5 py-1 rounded">Activer</button>` : ''}
             <button type="button" onclick="event.stopPropagation(); duplicateTournamentById('${t.id}')" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded">📋 Dupliquer</button>
@@ -1030,6 +1397,8 @@
       document.getElementById('cfg-nb-equipes').value = t.nbEquipes || 8;
       document.getElementById('cfg-max-joueurs').value = t.maxJoueurs || 10;
       document.getElementById('cfg-max-valeur').value = t.maxValeur ?? 50;
+      document.getElementById('cfg-timer-sec').value = t.timerSeconds || 120;
+      document.getElementById('cfg-allow-multi-team').checked = Boolean(t.allowMultiTeamCaptain);
 
       const scaleBox = document.getElementById('cote-scale-list');
       scaleBox.innerHTML = '';
@@ -1046,20 +1415,42 @@
         row.className = "flex items-center gap-2 bg-slate-800/70 border border-slate-700 rounded-lg px-3 py-2 team-assign-row";
         row.dataset.teamId = eq.id;
 
-        const optionsHtml = [`<option value="">-- Aucun capitaine --</option>`]
-          .concat(allInvites.map(inv => `<option value="${inv.email}" ${eq.capitaineEmail === inv.email ? 'selected' : ''}>${inv.nom} (${inv.email})</option>`))
-          .join('');
-
         row.innerHTML = `
           <span class="text-xs font-bold text-slate-300 w-20 shrink-0">Équipe #${eq.ordre}</span>
           <input type="color" value="${eq.couleur || '#3b82f6'}" class="h-7 w-9 bg-slate-900 border border-slate-700 rounded cursor-pointer shrink-0 team-assign-color" title="Couleur de l'équipe" />
-          <select class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white team-assign-captain">
-            ${optionsHtml}
-          </select>
+          <select data-initial-val="${eq.capitaineEmail || ''}" onchange="refreshCaptainDropdowns()" class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white team-assign-captain"></select>
         `;
         assignBox.appendChild(row);
       });
+
+      // Remplit les selects avec les valeurs initiales puis filtre les doublons si nécessaire
+      document.querySelectorAll('.team-assign-captain').forEach(sel => {
+        const initEmail = sel.dataset.initialVal;
+        sel.innerHTML = `<option value="">-- Aucun capitaine --</option>` +
+          allInvites.filter(inv => !inv.suspended).map(inv => `<option value="${inv.email}" ${initEmail === inv.email ? 'selected' : ''}>${inv.nom} (${inv.email})</option>`).join('');
+      });
+      window.refreshCaptainDropdowns();
     }
+
+    // Masque du dropdown les capitaines déjà assignés à une autre équipe (sauf si l'option multi-équipes est cochée)
+    window.refreshCaptainDropdowns = () => {
+      const allowMulti = document.getElementById('cfg-allow-multi-team').checked;
+      const selects = Array.from(document.querySelectorAll('.team-assign-captain'));
+      const chosenEmails = selects.map(s => s.value).filter(Boolean);
+      const activeCaptains = allInvites.filter(inv => !inv.suspended);
+
+      selects.forEach(sel => {
+        const myCurrentVal = sel.value;
+        const availableForThisRow = activeCaptains.filter(inv => {
+          if (allowMulti) return true;
+          if (inv.email === myCurrentVal) return true;
+          return !chosenEmails.includes(inv.email);
+        });
+
+        sel.innerHTML = `<option value="">-- Aucun capitaine --</option>` +
+          availableForThisRow.map(inv => `<option value="${inv.email}" ${myCurrentVal === inv.email ? 'selected' : ''}>${inv.nom} (${inv.email})</option>`).join('');
+      });
+    };
 
     window.activateTournament = async (tId) => {
       await setDoc(doc(db, "config", "app"), { activeTournamentId: tId }, { merge: true });
@@ -1069,7 +1460,7 @@
       const nom = prompt("Nom du nouveau tournoi :");
       if (!nom || !nom.trim()) return;
       const newId = "tournoi_" + Date.now();
-      await ensureTournamentSetup(newId, { nom: nom.trim(), nbEquipes: 8, maxJoueurs: 10, maxValeur: 50 });
+      await ensureTournamentSetup(newId, { nom: nom.trim(), nbEquipes: 8, maxJoueurs: 10, maxValeur: 50, timerSeconds: 120 });
       editingTournamentId = newId;
     };
 
@@ -1087,6 +1478,8 @@
         nbEquipes: source.nbEquipes || 8,
         maxJoueurs: source.maxJoueurs || 10,
         maxValeur: source.maxValeur ?? 50,
+        timerSeconds: source.timerSeconds || 120,
+        allowMultiTeamCaptain: Boolean(source.allowMultiTeamCaptain),
         coteScale: source.coteScale ? JSON.parse(JSON.stringify(source.coteScale)) : []
       });
 
@@ -1164,6 +1557,9 @@
       });
 
       const nbEquipes = Number(document.getElementById('cfg-nb-equipes').value) || 8;
+      const timerSeconds = Number(document.getElementById('cfg-timer-sec').value) || 120;
+      const allowMultiTeamCaptain = document.getElementById('cfg-allow-multi-team').checked;
+
       await updateDoc(doc(db, "tournois", editingTournamentId), {
         nom: document.getElementById('cfg-nom').value.trim(),
         dateDebut: document.getElementById('cfg-date-debut').value,
@@ -1171,6 +1567,8 @@
         nbEquipes,
         maxJoueurs: Number(document.getElementById('cfg-max-joueurs').value) || 10,
         maxValeur: Number(document.getElementById('cfg-max-valeur').value) || 0,
+        timerSeconds,
+        allowMultiTeamCaptain,
         coteScale
       });
 
@@ -1187,7 +1585,7 @@
           couleur,
           capitaineEmail: capEmail || "",
           capitaineNom: capObj ? capObj.nom : "",
-          nom: capObj ? `Équipe ${capObj.nom}` : `Équipe ${idx + 1}`
+          nom: `Équipe #${idx + 1}`
         });
 
         if (capObj && editingTournamentId === activeTournamentId) {
@@ -1203,7 +1601,7 @@
       alert("Configuration et assignations des capitaines enregistrées !");
     });
 
-    // --- GESTION RÉPERTOIRE CAPITAINES ---
+    // --- GESTION RÉPERTOIRE CAPITAINES & SUSPENSION ---
     window.editCaptain = (email) => {
       const inv = allInvites.find(i => i.email === email);
       if (!inv) return;
@@ -1213,6 +1611,7 @@
       document.getElementById('cap-original-email').value = inv.email;
       document.getElementById('cap-name').value = inv.nom;
       document.getElementById('cap-email').value = inv.email;
+      document.getElementById('cap-suspended').checked = Boolean(inv.suspended);
     };
 
     window.resetCaptainForm = () => {
@@ -1221,6 +1620,12 @@
       document.getElementById('cap-submit-btn').textContent = "Enregistrer le capitaine";
       document.getElementById('cap-original-email').value = "";
       document.getElementById('create-captain-form').reset();
+      document.getElementById('cap-suspended').checked = false;
+    };
+
+    window.toggleCaptainSuspension = async (email, isSuspended) => {
+      if (currentUserProfile?.role !== 'admin') return;
+      await updateDoc(doc(db, "invites", email), { suspended: Boolean(isSuspended) });
     };
 
     document.getElementById('create-captain-form').addEventListener('submit', async (e) => {
@@ -1230,6 +1635,7 @@
       const origEmail = document.getElementById('cap-original-email').value.trim().toLowerCase();
       const nom = document.getElementById('cap-name').value.trim();
       const email = document.getElementById('cap-email').value.trim().toLowerCase();
+      const suspended = document.getElementById('cap-suspended').checked;
       const existing = allInvites.find(i => i.email === (origEmail || email));
 
       if (origEmail && origEmail !== email) {
@@ -1239,6 +1645,7 @@
       await setDoc(doc(db, "invites", email), {
         email,
         nom,
+        suspended,
         activated: existing ? Boolean(existing.activated) : false,
         uid: existing?.uid || null
       }, { merge: true });
@@ -1258,19 +1665,26 @@
       document.getElementById('select-all-captains').checked = false;
 
       allInvites.forEach(inv => {
+        const isSusp = Boolean(inv.suspended);
         const row = document.createElement('div');
-        row.className = "flex items-center justify-between bg-slate-900 px-3 py-2.5 rounded-lg border border-slate-800 hover:border-slate-700 gap-2";
+        row.className = `flex items-center justify-between px-3 py-2.5 rounded-lg border gap-2 ${isSusp ? 'bg-red-950/30 border-red-900/60' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}`;
         row.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
             <input type="checkbox" value="${inv.email}" class="captain-checkbox rounded bg-slate-800 border-slate-600 cursor-pointer" />
             <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">${inv.nom}</div>
+              <div class="text-xs font-bold ${isSusp ? 'text-red-300 line-through' : 'text-white'} truncate">${inv.nom}</div>
               <div class="text-[11px] text-slate-400 truncate">${inv.email}</div>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-[10px] px-2 py-0.5 rounded-full ${inv.activated ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${inv.activated ? 'Actif' : 'En attente'}</span>
-            <button type="button" onclick="editCaptain('${inv.email}')" class="bg-slate-800 hover:bg-slate-700 text-blue-300 px-2 py-1 rounded text-xs">✏️ Modifier</button>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <label class="inline-flex items-center gap-1 text-[11px] text-red-300 cursor-pointer select-none" title="Suspendre à vie tant que coché">
+              <input type="checkbox" ${isSusp ? 'checked' : ''} onchange="toggleCaptainSuspension('${inv.email}', this.checked)" class="rounded bg-slate-800 border-red-700 text-red-600" />
+              <span>Suspendu</span>
+            </label>
+            <span class="text-[10px] px-2 py-0.5 rounded-full ${isSusp ? 'bg-red-500/20 text-red-300' : inv.activated ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+              ${isSusp ? 'Suspendu' : inv.activated ? 'Actif' : 'En attente'}
+            </span>
+            <button type="button" onclick="editCaptain('${inv.email}')" class="bg-slate-800 hover:bg-slate-700 text-blue-300 px-2 py-1 rounded text-xs">✏️</button>
           </div>
         `;
         list.appendChild(row);
@@ -1430,9 +1844,9 @@
       await setDoc(doc(db, "config", "import"), { columns: importColumns });
     };
 
-    // --- TRAITEMENT D'UN OBJET LIGNE JOUEUR ---
+    // --- TRAITEMENT D'UN OBJET LIGNE JOUEUR (AVEC COMMENTAIRE) ---
     function buildPlayerDocumentFromRowObj(rowObj) {
-      let prenom = '', nomFamille = '', posteRaw = '', age = '', lateralite = '', coteLabelRaw = '', valeurRaw = '', courriel = '';
+      let prenom = '', nomFamille = '', posteRaw = '', age = '', lateralite = '', coteLabelRaw = '', valeurRaw = '', courriel = '', commentaire = '';
 
       for (const [key, val] of Object.entries(rowObj)) {
         const k = key.toLowerCase();
@@ -1444,6 +1858,7 @@
         else if (k.includes('latéralité') || k.includes('lateralite') || k.includes('lat')) lateralite = val;
         else if (k.includes('valeur')) valeurRaw = val;
         else if (k.includes('cote')) coteLabelRaw = val;
+        else if (k.includes('comment') || k.includes('suggest') || k.includes('note')) commentaire = val;
       }
 
       const fullName = `${prenom} ${nomFamille}`.trim() || Object.values(rowObj).find(v => v && !String(v).includes('@')) || "Joueur";
@@ -1460,6 +1875,7 @@
         lateralite,
         coteLabel: coteLabelRaw,
         cote: valeur,
+        commentaire,
         equipeId: "",
         draftRound: null
       };
@@ -1561,14 +1977,6 @@
       }
     };
 
-    window.renameTeam = async (teamId, currentName) => {
-      if (currentUserProfile?.role !== 'admin') return;
-      const val = prompt("Nom de l'équipe :", currentName);
-      if (val && val.trim()) {
-        await updateDoc(doc(db, "tournois", activeTournamentId, "equipes", teamId), { nom: val.trim() });
-      }
-    };
-
     window.changeTeamColor = async (teamId, newColor) => {
       if (currentUserProfile?.role !== 'admin') return;
       await updateDoc(doc(db, "tournois", activeTournamentId, "equipes", teamId), { couleur: newColor });
@@ -1615,10 +2023,14 @@
       if (p.equipeId && p.draftRound) subDetails.push(`R#${p.draftRound}`);
       const subLine = subDetails.join(' • ');
 
+      const hasComment = p.commentaire && p.commentaire.trim() !== "";
+      const escapedComment = hasComment ? p.commentaire.replace(/"/g, '&quot;') : '';
+
       const card = document.createElement('div');
-      card.className = `${theme.cardBg} border rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 transition ${isAdmin ? 'cursor-grab active:cursor-grabbing' : ''}`;
+      card.className = `${theme.cardBg} border rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 transition relative group ${isAdmin ? 'cursor-grab active:cursor-grabbing' : ''}`;
       card.draggable = isAdmin;
       card.dataset.playerId = p.id;
+      if (hasComment) card.title = `💬 Commentaire : ${p.commentaire}`;
 
       if (isAdmin) {
         card.addEventListener('dragstart', (e) => {
@@ -1628,11 +2040,24 @@
         card.addEventListener('dragend', () => card.classList.remove('dragging'));
       }
 
+      // Indicatif visuel + bulle au survol (mouse-over) si le joueur a un commentaire
+      const commentIndicatorHtml = hasComment
+        ? `<span title="💬 ${escapedComment}" class="relative inline-flex items-center justify-center bg-amber-500/20 text-amber-300 border border-amber-400/50 text-[10px] px-1.5 py-0.5 rounded cursor-help shrink-0">
+            💬
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-52 p-2 rounded-lg bg-slate-950 border border-amber-500/70 text-slate-100 text-[11px] leading-snug shadow-xl z-40 whitespace-normal text-left">
+              <strong class="text-amber-400 block mb-0.5">Commentaire :</strong>${p.commentaire}
+            </span>
+          </span>`
+        : '';
+
       card.innerHTML = `
         <div class="flex items-center gap-2 min-w-0">
           <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border shrink-0 ${theme.badge}">${theme.label}</span>
           <div class="min-w-0">
-            <div class="text-xs font-semibold ${theme.nameColor} truncate">${displayName}</div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-semibold ${theme.nameColor} truncate">${displayName}</span>
+              ${commentIndicatorHtml}
+            </div>
             ${subLine ? `<div class="text-[10px] ${theme.subColor} truncate">${subLine}</div>` : ''}
           </div>
         </div>
@@ -1688,7 +2113,11 @@
         const overCap = maxVal > 0 && totalCote > maxVal;
         const teamColor = team.couleur || "#3b82f6";
 
-        // Vérifie si l'équipe a déjà pris son joueur pour la ronde actuelle
+        // Format demandé : "Équipe #1 – nom du capitaine"
+        const teamHeaderTitle = team.capitaineNom
+          ? `Équipe #${team.ordre} – ${team.capitaineNom}`
+          : `Équipe #${team.ordre}`;
+
         const pickedThisRound = roster.some(p => Number(p.draftRound) === curRound);
         const pickText = `pick ${getOrdinalSuffix(pickIndex + 1)} rond ${curRound}`;
 
@@ -1706,16 +2135,19 @@
                     ? `<input type="color" value="${teamColor}" onchange="changeTeamColor('${team.id}', this.value)" title="Changer couleur" class="w-4 h-4 rounded cursor-pointer bg-transparent border-0 p-0 shrink-0" />`
                     : `<span class="w-3 h-3 rounded-full shrink-0" style="background:${teamColor}"></span>`
                   }
-                  <h3 onclick="renameTeam('${team.id}', '${team.nom}')" class="font-bold text-sm text-white ${isAdmin ? 'cursor-pointer hover:underline' : ''} truncate">${team.nom}</h3>
+                  <h3 class="font-bold text-sm text-white truncate" title="${teamHeaderTitle}">${teamHeaderTitle}</h3>
                 </div>
                 <div class="flex items-center gap-2 mt-0.5 pl-5">
                   <span class="text-[11px] font-semibold text-amber-300">${pickText}</span>
                   ${pickedThisRound ? `<span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 py-0 rounded">✓ Fait</span>` : ''}
                 </div>
               </div>
-              <span class="text-xs font-bold px-2 py-0.5 rounded shrink-0 ${overCap ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-950/80 text-emerald-300 border border-slate-700'}">
-                ${maxVal > 0 ? `${totalCote}/${maxVal}` : `Pts: ${totalCote}`}
-              </span>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="text-xs font-bold px-2 py-0.5 rounded ${overCap ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-950/80 text-emerald-300 border border-slate-700'}">
+                  ${maxVal > 0 ? `${totalCote}/${maxVal}` : `Pts: ${totalCote}`}
+                </span>
+                ${isAdmin && roster.length > 0 ? `<button type="button" onclick="clearSingleTeam('${team.id}', '${teamHeaderTitle.replace(/'/g, "\'")}')" title="Vider tous les joueurs de cette équipe" class="bg-red-950/80 hover:bg-red-800 text-red-300 border border-red-800/80 text-[10px] font-semibold px-1.5 py-0.5 rounded transition">🗑️ Vider</button>` : ''}
+              </div>
             </div>
             <div class="flex justify-between text-[11px] text-slate-300 pt-1 border-t border-slate-800/60">
               <span>H: ${nbGars} • F: ${nbFilles} • Gard: ${nbGard}</span>
@@ -1752,14 +2184,12 @@
           if (targetTeamId) {
             const teamRoster = allPlayers.filter(p => p.equipeId === targetTeamId);
 
-            // 1. Limite stricte de 1 joueur repêché par équipe et par ronde
             const alreadyPickedThisRound = teamRoster.some(p => Number(p.draftRound) === curRound);
             if (alreadyPickedThisRound) {
               alert(`Cette équipe a déjà repêché son joueur pour la Ronde #${curRound} ! Passe à la ronde suivante ou retire d'abord son choix de cette ronde.`);
               return;
             }
 
-            // 2. Limite globale du nombre de joueurs par équipe
             if (teamRoster.length >= maxPlayersPerTeam) {
               alert(`Cette équipe a déjà atteint le maximum de ${maxPlayersPerTeam} joueurs !`);
               return;
@@ -1769,8 +2199,10 @@
               equipeId: targetTeamId,
               draftRound: curRound
             });
+
+            // Relance automatiquement le timer de sélection pour l'équipe suivante
+            await window.resetDraftTimer(true);
           } else {
-            // Retour dans le bassin disponible : réinitialise la ronde du joueur
             await updateDoc(doc(db, "tournois", activeTournamentId, "joueurs", playerId), {
               equipeId: "",
               draftRound: null
@@ -1788,11 +2220,16 @@
       if (!texte || !currentUserProfile) return;
       input.value = '';
 
+      const capTeam = allTeams.find(t => t.capitaineEmail === (currentUserProfile.email || '').toLowerCase() || t.id === currentUserProfile.equipeId);
+
       await addDoc(collection(db, "tournois", activeTournamentId, "chat"), {
         uid: currentUserProfile.uid,
+        email: (currentUserProfile.email || "").toLowerCase(),
         auteur: currentUserProfile.nom,
         role: currentUserProfile.role,
-        couleur: currentUserProfile.couleur || null,
+        equipeId: capTeam?.id || currentUserProfile.equipeId || null,
+        teamNum: capTeam?.ordre || null,
+        couleur: capTeam?.couleur || currentUserProfile.couleur || null,
         texte,
         timestamp: serverTimestamp()
       });
