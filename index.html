@@ -24,6 +24,10 @@
       <div>
         <h1 class="text-2xl font-bold text-gray-900">🏒 Repêchage Tournoi</h1>
         <p id="auth-subtitle" class="text-gray-500 text-sm mt-1">Connecte-toi pour accéder au repêchage en direct.</p>
+        <button type="button" id="first-connection-cta-btn" onclick="startFirstConnectionFlow()" class="mt-3 w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs uppercase tracking-wide shadow-sm transition leading-snug">
+          PREMIERE CONNECTION ?<br>
+          <span class="underline font-bold">CLIQUE ICI POUR DÉBUTER</span>
+        </button>
       </div>
 
       <!-- FORMULAIRE PRINCIPAL -->
@@ -659,7 +663,56 @@
     window.cancelFirstSetup = () => {
       document.getElementById('step2-setup-form').classList.add('hidden');
       document.getElementById('login-main-form').classList.remove('hidden');
+      document.getElementById('first-connection-cta-btn').classList.remove('hidden');
       document.getElementById('auth-error').classList.add('hidden');
+    };
+
+    window.startFirstConnectionFlow = async () => {
+      const emailInput = document.getElementById('login-email');
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      let email = emailInput.value.trim().toLowerCase();
+      if (!email) {
+        const prompted = prompt("Entre le courriel autorisé par l'administrateur pour ta première connexion :");
+        if (!prompted || !prompted.trim()) return;
+        email = prompted.trim().toLowerCase();
+        emailInput.value = email;
+      }
+
+      const restrictionMsg = await checkAccessRestrictions(email);
+      if (restrictionMsg) {
+        errEl.textContent = restrictionMsg;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const inviteSnap = await getDoc(doc(db, "invites", email));
+        if (!inviteSnap.exists()) {
+          errEl.textContent = "Ce courriel n'est pas encore autorisé. Demande à l'administrateur de l'ajouter dans le menu Usagers.";
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (inviteSnap.data().activated) {
+          errEl.textContent = "Ce compte est déjà activé ! Entre simplement ton mot de passe et clique sur « Se connecter ».";
+          errEl.classList.remove('hidden');
+          document.getElementById('login-password').focus();
+          return;
+        }
+
+        pendingAuthEmail = email;
+        pendingInviteData = inviteSnap.data();
+        document.getElementById('login-main-form').classList.add('hidden');
+        document.getElementById('first-connection-cta-btn').classList.add('hidden');
+        document.getElementById('step2-setup-form').classList.remove('hidden');
+        document.getElementById('setup-welcome-name').textContent = pendingInviteData.nom;
+        document.getElementById('setup-name').value = pendingInviteData.nom;
+        document.getElementById('setup-pass1').focus();
+      } catch (err) {
+        errEl.textContent = "Erreur lors de la vérification du courriel : " + err.message;
+        errEl.classList.remove('hidden');
+      }
     };
 
     document.getElementById('login-main-form').addEventListener('submit', async (e) => {
@@ -695,6 +748,7 @@
             pendingAuthEmail = email;
             pendingInviteData = inviteSnap.data();
             document.getElementById('login-main-form').classList.add('hidden');
+            document.getElementById('first-connection-cta-btn').classList.add('hidden');
             document.getElementById('step2-setup-form').classList.remove('hidden');
             document.getElementById('setup-welcome-name').textContent = pendingInviteData.nom;
             document.getElementById('setup-name').value = pendingInviteData.nom;
