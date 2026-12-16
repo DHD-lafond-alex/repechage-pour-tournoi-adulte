@@ -120,10 +120,10 @@
         <span class="text-[11px] text-gray-600 uppercase font-semibold">⏱️ Choix :</span>
         <span id="timer-team-label" class="text-xs font-bold text-gray-900 truncate max-w-[180px]">En attente</span>
         <span id="timer-countdown" class="font-mono text-sm font-black text-red-600 px-1.5 py-0.5 rounded bg-white border border-gray-300">02:00</span>
-        <div id="admin-timer-controls" class="hidden flex items-center gap-1 ml-1 border-l border-gray-300 pl-2">
-          <button onclick="startOrResumeTimer()" title="Démarrer / Reprendre le chrono" class="bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold px-2 py-0.5 rounded">▶</button>
-          <button onclick="pauseDraftTimer()" title="Pause" class="bg-gray-600 hover:bg-gray-700 text-white text-[10px] font-bold px-2 py-0.5 rounded">⏸</button>
-          <button onclick="resetDraftTimer()" title="Réinitialiser le chrono" class="bg-gray-500 hover:bg-gray-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">↺</button>
+        <div id="admin-timer-controls" class="hidden flex items-center gap-1.5 ml-1.5 border-l border-gray-300 pl-2.5">
+          <button onclick="startOrResumeTimer()" title="Démarrer / Reprendre le chrono" class="bg-red-600 hover:bg-red-700 text-white text-sm font-black px-2.5 py-1 rounded-md shadow-xs leading-none">▶</button>
+          <button onclick="pauseDraftTimer()" title="Pause" class="bg-gray-600 hover:bg-gray-700 text-white text-sm font-black px-2.5 py-1 rounded-md shadow-xs leading-none">⏸</button>
+          <button onclick="resetDraftTimer()" title="Réinitialiser le chrono" class="bg-gray-500 hover:bg-gray-600 text-white text-sm font-black px-2.5 py-1 rounded-md shadow-xs leading-none">↺</button>
         </div>
       </div>
 
@@ -132,12 +132,14 @@
 
     <!-- CONTRÔLES DE NAVIGATION -->
     <div class="flex flex-wrap items-center gap-2">
-      <!-- BOUTONS RONDE / FIN DE REPÊCHAGE / EXPORT EXCEL + SÉLECTEUR DE TOURNOI ACTIF + MASTER RESET -->
+      <!-- BOUTONS RONDE + BOUTON VERT DRAFT TERMINÉ / EXPORT + SÉLECTEUR DE TOURNOI ACTIF + MASTER RESET -->
       <div id="admin-round-controls" class="hidden flex flex-wrap items-center gap-2">
         <div class="flex items-center bg-gray-100 border border-gray-300 rounded-lg overflow-hidden">
-          <button onclick="handleRoundActionButton()" id="btn-next-round" disabled class="bg-gray-400 text-white text-xs font-bold px-3 py-1.5 transition cursor-not-allowed">Ronde #1 ➔ Passer Ronde #2</button>
+          <button onclick="advanceDraftRound()" id="btn-next-round" disabled class="bg-gray-400 text-white text-xs font-bold px-3 py-1.5 transition cursor-not-allowed">Ronde #1 ➔ Passer Ronde #2</button>
           <button onclick="resetDraftRound()" title="Remettre à la Ronde #1" class="px-2 py-1.5 text-xs text-gray-700 hover:text-gray-900 hover:bg-gray-200 font-bold">↺</button>
         </div>
+
+        <button onclick="handleDraftFinishedButton()" id="btn-draft-finished" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer">✅ Draft terminé</button>
 
         <!-- DROPDOWN DES TOURNOIS À CÔTÉ DU BOUTON RONDE -->
         <select id="header-tournament-select" onchange="activateTournament(this.value)" title="Changer le tournoi actif à l'écran" class="bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-900 focus:outline-none focus:border-red-600 max-w-[200px]">
@@ -188,7 +190,10 @@
           <span class="text-[10px] font-bold uppercase text-gray-500">Tris rapides</span>
         </div>
 
-        <input type="text" id="search-player" placeholder="Rechercher un nom..." class="w-full bg-white border border-gray-300 rounded px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-red-600" />
+        <div class="relative">
+          <input type="text" id="search-player" placeholder="Rechercher un nom..." class="w-full bg-white border border-gray-300 rounded pl-2.5 pr-7 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-red-600" />
+          <button type="button" id="clear-search-btn" onclick="clearSearchPlayerInput()" title="Effacer la recherche" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-600 font-bold text-xs leading-none">✕</button>
+        </div>
 
         <!-- BOUTONS DE TRI : VALEUR, COTE, ÂGE, SEXE, LATÉRALITÉ -->
         <div class="flex flex-wrap gap-1" id="pool-sort-buttons">
@@ -854,6 +859,16 @@
 
       const cleanEmail = (user.email || "").toLowerCase();
       const invSnap = await getDoc(doc(db, "invites", cleanEmail));
+      if (!invSnap.exists() && currentUserProfile.role === 'admin') {
+        await setDoc(doc(db, "invites", cleanEmail), {
+          email: cleanEmail,
+          nom: currentUserProfile.nom,
+          isAdmin: true,
+          suspended: false,
+          activated: true,
+          uid: user.uid
+        }, { merge: true });
+      }
       if (invSnap.exists()) {
         const invData = invSnap.data();
         if (invData.nom && currentUserProfile.nom !== invData.nom) {
@@ -1020,6 +1035,7 @@
 
     function updateNextRoundButtonState() {
       const btnNext = document.getElementById('btn-next-round');
+      const btnFinished = document.getElementById('btn-draft-finished');
       const roundBadge = document.getElementById('round-display-badge');
       if (!btnNext) return;
 
@@ -1032,56 +1048,51 @@
         roundBadge.textContent = `Ronde #${curRound} / ${maxRounds}`;
       }
 
-      // Étape 3 : Une fois que l'admin a cliqué sur "Repêchage terminé", le bouton devient "Exporter équipes"
-      if (isFinalRound && completed && tournamentConfig.draftCompletedConfirmed) {
-        btnNext.disabled = false;
-        btnNext.textContent = "📥 Exporter équipes";
-        btnNext.className = "bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-3.5 py-1.5 transition cursor-pointer shadow-xs";
-        btnNext.title = "Générer le fichier Excel (.xlsx) des équipes selon les colonnes configurées";
-        return;
-      }
-
-      // Étape 2 : Rendu à la dernière ronde (ex: 10e ronde) et toutes les équipes ont choisi -> "Repêchage terminé" en vert
-      if (isFinalRound && completed) {
-        btnNext.disabled = false;
-        btnNext.textContent = "✅ Repêchage terminé";
-        btnNext.className = "bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-1.5 transition cursor-pointer";
-        btnNext.title = "Cliquer pour valider la fin du repêchage et activer l'export Excel";
-        return;
-      }
-
-      // Étape 1 : Rondes intermédiaires (Gris tant que non complété, Rouge dès que complété)
-      btnNext.textContent = `Ronde #${curRound} ➔ Passer Ronde #${curRound + 1}`;
-      if (completed) {
-        btnNext.disabled = false;
-        btnNext.className = "bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 transition cursor-pointer";
-        btnNext.title = "La ronde est terminée ! Cliquer pour passer à la ronde suivante.";
-      } else {
+      // Bouton changement de ronde : gris tant que non complété ou si on est à la dernière ronde, rouge dès que la ronde est complète
+      if (isFinalRound) {
+        btnNext.textContent = `Ronde #${curRound} (Dernière)`;
         btnNext.disabled = true;
         btnNext.className = "bg-gray-400 text-gray-100 text-xs font-bold px-3 py-1.5 transition cursor-not-allowed";
-        btnNext.title = "Toutes les équipes doivent avoir choisi un joueur avant de passer à la ronde suivante.";
+        btnNext.title = "Dernière ronde atteinte. Clique sur « Draft terminé » pour clôturer et exporter.";
+      } else {
+        btnNext.textContent = `Ronde #${curRound} ➔ Passer Ronde #${curRound + 1}`;
+        if (completed) {
+          btnNext.disabled = false;
+          btnNext.className = "bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 transition cursor-pointer";
+          btnNext.title = "La ronde est terminée ! Cliquer pour passer à la ronde suivante.";
+        } else {
+          btnNext.disabled = true;
+          btnNext.className = "bg-gray-400 text-gray-100 text-xs font-bold px-3 py-1.5 transition cursor-not-allowed";
+          btnNext.title = "Toutes les équipes doivent avoir choisi un joueur avant de passer à la ronde suivante.";
+        }
+      }
+
+      // Bouton vert "Draft terminé" à côté du bouton de ronde (cliquable en tout temps)
+      if (btnFinished) {
+        if (tournamentConfig.draftCompletedConfirmed) {
+          btnFinished.textContent = "📥 Exporter équipes";
+          btnFinished.className = "bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer";
+          btnFinished.title = "Exporter les équipes en fichier Excel (.xlsx)";
+        } else {
+          btnFinished.textContent = "✅ Draft terminé";
+          btnFinished.className = "bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer";
+          btnFinished.title = "Clôturer le draft maintenant et activer l'export Excel";
+        }
       }
     }
 
-    window.handleRoundActionButton = async () => {
+    window.handleDraftFinishedButton = async () => {
       if (currentUserProfile?.role !== 'admin') return;
-      const curRound = Number(tournamentConfig.currentRound) || 1;
-      const { totalPlayers: maxRounds } = getTeamQuotas(tournamentConfig);
-      const completed = isCurrentRoundCompleted();
-      const isFinalRound = curRound >= maxRounds;
-
-      if (isFinalRound && completed) {
-        if (!tournamentConfig.draftCompletedConfirmed) {
-          await updateDoc(doc(db, "tournois", activeTournamentId), {
-            draftCompletedConfirmed: true
-          });
-        } else {
-          exportTeamsToExcel();
-        }
-        return;
+      if (!tournamentConfig.draftCompletedConfirmed) {
+        if (!confirm("⚠️ Es-tu sûr de vouloir marquer le draft comme terminé maintenant ? Cela arrêtera le chronomètre et activera l'exportation Excel des équipes.")) return;
+        const defaultSec = Number(tournamentConfig.timerSeconds) || 120;
+        await updateDoc(doc(db, "tournois", activeTournamentId), {
+          draftCompletedConfirmed: true,
+          timerState: { running: false, endTime: null, remainingSec: defaultSec }
+        });
+      } else {
+        exportTeamsToExcel();
       }
-
-      await advanceDraftRound();
     };
 
     function exportTeamsToExcel() {
@@ -2907,9 +2918,22 @@
       await batch.commit();
     };
 
-    window.deletePlayer = async (id) => {
+    window.removePlayerFromTeamToPool = async (id, playerName) => {
       if (currentUserProfile?.role !== 'admin') return;
-      if (confirm("Supprimer ce joueur ?")) await deleteDoc(doc(db, "tournois", activeTournamentId, "joueurs", id));
+      await updateDoc(doc(db, "tournois", activeTournamentId, "joueurs", id), {
+        equipeId: "",
+        draftRound: null,
+        pickTimestamp: null
+      });
+      await updateDoc(doc(db, "tournois", activeTournamentId), {
+        draftCompletedConfirmed: false
+      });
+    };
+
+    window.deletePlayer = async (id, playerName = "ce joueur") => {
+      if (currentUserProfile?.role !== 'admin') return;
+      if (!confirm(`⚠️ Avertissement : Veux-tu vraiment supprimer définitivement « ${playerName} » de la liste du draft ?`)) return;
+      await deleteDoc(doc(db, "tournois", activeTournamentId, "joueurs", id));
     };
 
     window.editCote = async (id, currentCote) => {
@@ -2975,7 +2999,19 @@
       });
     }
 
-    document.getElementById('search-player').addEventListener('input', renderBoard);
+    window.clearSearchPlayerInput = () => {
+      const inp = document.getElementById('search-player');
+      inp.value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderBoard();
+      inp.focus();
+    };
+
+    document.getElementById('search-player').addEventListener('input', (e) => {
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.length === 0);
+      renderBoard();
+    });
 
     function compareAvailablePlayers(a, b) {
       const { field, dir } = poolSortState;
@@ -3118,7 +3154,12 @@
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button onclick="editCote('${p.id}', ${p.cote})" title="Valeur du joueur" class="text-[11px] font-extrabold bg-red-600 text-white px-1.5 py-0.5 rounded shadow-xs">${p.cote}</button>
-          ${isAdmin ? `<button onclick="deletePlayer('${p.id}')" class="text-gray-400 hover:text-red-600 text-xs font-bold px-0.5">✕</button>` : ''}
+          ${isAdmin
+            ? (isInsideTeam
+                ? `<button onclick="removePlayerFromTeamToPool('${p.id}', '${displayName.replace(/'/g, "\'")}')" title="Retirer de l'équipe et remettre dans la liste des choix" class="text-gray-500 hover:text-red-600 text-xs font-bold px-0.5">✕</button>`
+                : `<button onclick="deletePlayer('${p.id}', '${displayName.replace(/'/g, "\'")}')" title="Supprimer définitivement du draft" class="text-gray-400 hover:text-red-600 text-xs font-bold px-0.5">✕</button>`)
+            : ''
+          }
         </div>
       `;
       return card;
