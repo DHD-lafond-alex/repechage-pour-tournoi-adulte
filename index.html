@@ -1249,7 +1249,7 @@
         allTournaments.forEach(t => {
           const opt = document.createElement('option');
           opt.value = t.id;
-          opt.textContent = `${t.nom}${t.id === activeTournamentId ? ' (Actif à l'écran)' : ''}`;
+          opt.textContent = `${t.nom}${t.id === activeTournamentId ? " (Actif à l'écran)" : ''}`;
           if (t.id === currentImportVal) opt.selected = true;
           importSel.appendChild(opt);
         });
@@ -2596,7 +2596,8 @@
       if (!rawText) return;
 
       const targetTId = getTargetImportTournamentId();
-      const lines = rawText.split(/?
+      const lines = rawText.split(/
+?
 /);
       let count = 0;
 
