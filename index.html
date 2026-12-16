@@ -912,7 +912,7 @@
           <span>${u.nom}${roleTag}</span>
           ${isMuted ? `<span class="text-[10px] text-red-600 font-bold" title="En sourdine">🔇</span>` : ''}
           ${canManageUser && isKnownCap ? `<button type="button" onclick="toggleMuteCaptain('${u.email}', ${!isMuted})" title="${isMuted ? 'Réactiver le chat (Unmute)' : 'Mettre en sourdine (Mute)'}" class="ml-0.5 ${isMuted ? 'bg-amber-600 hover:bg-amber-700' : 'bg-gray-600 hover:bg-gray-700'} text-white text-[10px] font-bold px-1.5 py-0 rounded">${isMuted ? 'Unmute' : 'Mute'}</button>` : ''}
-          ${canManageUser ? `<button type="button" onclick="kickOutUser('${u.uid}', '${u.email}', '${u.nom.replace(/'/g, "\'")}')" title="Expulser (blocage 12h + coche Suspendu)" class="ml-0.5 bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold px-1.5 py-0 rounded">Kick</button>` : ''}
+          ${canManageUser ? `<button type="button" onclick="kickOutUser('${u.uid}', '${u.email}', '${u.nom.replace(/'/g, "\\'")}')" title="Expulser (blocage 12h + coche Suspendu)" class="ml-0.5 bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold px-1.5 py-0 rounded">Kick</button>` : ''}
         `;
         list.appendChild(pill);
       });
@@ -2564,8 +2564,7 @@
             const workbook = XLSX.read(data, { type: 'array' });
             const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
             const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
-            const tsv = rows.map(r => r.map(cell => String(cell).trim()).join('	')).join('
-');
+            const tsv = rows.map(r => r.map(cell => String(cell).trim()).join('\t')).join('\n');
             document.getElementById('bulk-players').value = tsv;
           } catch (err) {
             alert("Erreur lors de la lecture du fichier Excel : " + err.message);
@@ -2596,16 +2595,14 @@
       if (!rawText) return;
 
       const targetTId = getTargetImportTournamentId();
-      const lines = rawText.split(/
-?
-/);
+      const lines = rawText.split(/\r?\n/);
       let count = 0;
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
         if (!line) continue;
 
-        const separator = line.includes('	') ? '	' : line.includes(';') ? ';' : ',';
+        const separator = line.includes('\t') ? '\t' : line.includes(';') ? ';' : ',';
         const cells = line.split(separator).map(c => c.trim().replace(/^"|"$/g, ''));
 
         if (i === 0) {
@@ -2845,7 +2842,7 @@
                 <span class="text-xs font-extrabold px-2 py-0.5 rounded ${overCap ? 'bg-red-600 text-white animate-pulse' : 'bg-gray-100 text-gray-900 border border-gray-300'}">
                   ${maxVal > 0 ? `${totalCote}/${maxVal}` : `Pts: ${totalCote}`}
                 </span>
-                ${isAdmin && roster.length > 0 ? `<button type="button" onclick="clearSingleTeam('${team.id}', '${teamHeaderTitle.replace(/'/g, "\'")}')" title="Vider tous les joueurs de cette équipe" class="bg-red-600 hover:bg-red-700 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded transition">🗑️ Vider</button>` : ''}
+                ${isAdmin && roster.length > 0 ? `<button type="button" onclick="clearSingleTeam('${team.id}', '${teamHeaderTitle.replace(/'/g, "\\'")}')" title="Vider tous les joueurs de cette équipe" class="bg-red-600 hover:bg-red-700 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded transition">🗑️ Vider</button>` : ''}
               </div>
             </div>
             <div class="flex justify-between text-[11px] text-gray-600 pt-1 border-t border-gray-200">
