@@ -177,7 +177,7 @@
   <!-- CONTENU PRINCIPAL (3 COLONNES) -->
   <main class="flex-1 flex overflow-hidden">
     
-    <!-- COLONNE GAUCHE : BASSIN DES JOUEURS DISPONIBLES + FILTRES (POSTE, ÂGE, LATÉRALITÉ, COTE, VALEUR) -->
+    <!-- COLONNE GAUCHE : BASSIN DES JOUEURS DISPONIBLES + TRIS (VALEUR, COTE, ÂGE, SEXE, LATÉRALITÉ) -->
     <section class="w-80 bg-white border-r border-gray-300 flex flex-col shrink-0">
       <div class="p-3 bg-gray-100 border-b border-gray-300 space-y-2">
         <div class="flex justify-between items-center gap-1.5">
@@ -185,36 +185,18 @@
             <h2 class="font-bold text-sm uppercase tracking-wider text-gray-800">Dispo (<span id="pool-count">0</span>)</h2>
             <button id="btn-clear-pool" onclick="clearAllAvailablePlayers()" title="Vider toute la liste des joueurs disponibles" class="hidden admin-only-el bg-red-600 hover:bg-red-700 text-white text-[10px] font-semibold px-2 py-0.5 rounded transition">🗑️ Vider</button>
           </div>
-          <button type="button" onclick="resetPoolFilters()" title="Réinitialiser tous les filtres" class="text-[10px] text-red-600 hover:underline font-semibold">Réinit. filtres</button>
+          <span class="text-[10px] font-bold uppercase text-gray-500">Tris rapides</span>
         </div>
 
         <input type="text" id="search-player" placeholder="Rechercher un nom..." class="w-full bg-white border border-gray-300 rounded px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-red-600" />
 
-        <!-- GRILLE DES FILTRES : POSTE, ÂGE, LATÉRALITÉ, COTE, VALEUR -->
-        <div class="grid grid-cols-2 gap-1.5">
-          <select id="filter-poste" class="bg-white border border-gray-300 rounded text-[11px] px-2 py-1 text-gray-800">
-            <option value="all">Poste : Tous</option>
-            <option value="gars">Hommes (H)</option>
-            <option value="fille">Filles (F)</option>
-            <option value="gardien">Gardiens (G)</option>
-          </select>
-
-          <select id="filter-lateralite" class="bg-white border border-gray-300 rounded text-[11px] px-2 py-1 text-gray-800">
-            <option value="all">Latéralité : Toutes</option>
-          </select>
-
-          <select id="filter-cote" class="bg-white border border-gray-300 rounded text-[11px] px-2 py-1 text-gray-800">
-            <option value="all">Cote : Toutes</option>
-          </select>
-
-          <select id="filter-valeur" class="bg-white border border-gray-300 rounded text-[11px] px-2 py-1 text-gray-800">
-            <option value="all">Valeur : Toutes</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-1.5">
-          <input type="number" id="filter-age-min" min="0" max="99" placeholder="Âge min" class="w-full bg-white border border-gray-300 rounded px-2 py-1 text-[11px] text-gray-900 focus:outline-none focus:border-red-600" />
-          <input type="number" id="filter-age-max" min="0" max="99" placeholder="Âge max" class="w-full bg-white border border-gray-300 rounded px-2 py-1 text-[11px] text-gray-900 focus:outline-none focus:border-red-600" />
+        <!-- BOUTONS DE TRI : VALEUR, COTE, ÂGE, SEXE, LATÉRALITÉ -->
+        <div class="flex flex-wrap gap-1" id="pool-sort-buttons">
+          <button type="button" data-sort="valeur" onclick="setPoolSort('valeur')" class="sort-btn bg-red-600 text-white border border-red-700 text-[11px] font-bold px-2 py-1 rounded transition">Valeur ↓</button>
+          <button type="button" data-sort="cote" onclick="setPoolSort('cote')" class="sort-btn bg-white hover:bg-gray-200 text-gray-800 border border-gray-300 text-[11px] font-semibold px-2 py-1 rounded transition">Cote</button>
+          <button type="button" data-sort="age" onclick="setPoolSort('age')" class="sort-btn bg-white hover:bg-gray-200 text-gray-800 border border-gray-300 text-[11px] font-semibold px-2 py-1 rounded transition">Âge</button>
+          <button type="button" data-sort="sexe" onclick="setPoolSort('sexe')" class="sort-btn bg-white hover:bg-gray-200 text-gray-800 border border-gray-300 text-[11px] font-semibold px-2 py-1 rounded transition">Sexe</button>
+          <button type="button" data-sort="lateralite" onclick="setPoolSort('lateralite')" class="sort-btn bg-white hover:bg-gray-200 text-gray-800 border border-gray-300 text-[11px] font-semibold px-2 py-1 rounded transition">Latéralité</button>
         </div>
       </div>
       
@@ -313,20 +295,20 @@
             <div class="bg-white border border-gray-300 rounded-xl p-3.5 space-y-2">
               <div class="flex justify-between items-center">
                 <label class="text-xs font-bold uppercase text-gray-800">Composition par équipe (Nombre de rondes = Total)</label>
-                <span id="cfg-total-rounds-badge" class="text-xs font-extrabold bg-red-100 text-red-700 border border-red-300 px-2.5 py-0.5 rounded-full">Total : 11 joueurs (11 rondes)</span>
+                <span id="cfg-total-rounds-badge" class="text-xs font-extrabold bg-red-100 text-red-700 border border-red-300 px-2.5 py-0.5 rounded-full">Total : 10 joueurs (10 rondes)</span>
               </div>
               <div class="grid grid-cols-3 gap-3">
                 <div>
                   <label class="block text-[11px] font-bold text-blue-800 mb-1">Joueurs / Hommes (H)</label>
-                  <input type="number" id="cfg-max-hommes" min="0" max="30" value="7" required oninput="updateTotalRoundsBadge()" class="admin-input w-full bg-blue-50/50 border border-blue-300 rounded-lg px-3 py-1.5 text-xs font-bold text-gray-900" />
+                  <input type="number" id="cfg-max-hommes" min="0" max="30" value="6" required oninput="updateTotalRoundsBadge()" class="admin-input w-full bg-blue-50/50 border border-blue-300 rounded-lg px-3 py-1.5 text-xs font-bold text-gray-900" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-pink-800 mb-1">Joueuses / Filles (F)</label>
                   <input type="number" id="cfg-max-filles" min="0" max="30" value="3" required oninput="updateTotalRoundsBadge()" class="admin-input w-full bg-pink-50/50 border border-pink-300 rounded-lg px-3 py-1.5 text-xs font-bold text-gray-900" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-lime-900 mb-1">Gardiens (G)</label>
-                  <input type="number" id="cfg-max-gardiens" min="0" max="10" value="1" required oninput="updateTotalRoundsBadge()" class="admin-input w-full bg-lime-50 border border-lime-400 rounded-lg px-3 py-1.5 text-xs font-bold text-gray-900" />
+                  <label class="block text-[11px] font-bold text-amber-800 mb-1">Gardiens (G)</label>
+                  <input type="number" id="cfg-max-gardiens" min="0" max="10" value="1" required oninput="updateTotalRoundsBadge()" class="admin-input w-full bg-yellow-50 border border-yellow-400 rounded-lg px-3 py-1.5 text-xs font-bold text-gray-900" />
                 </div>
               </div>
             </div>
@@ -550,10 +532,10 @@
       dateDebut: "",
       dateFin: "",
       nbEquipes: 8,
-      maxHommes: 7,
+      maxHommes: 6,
       maxFilles: 3,
       maxGardiens: 1,
-      maxJoueurs: 11,
+      maxJoueurs: 10,
       maxValeur: 50,
       timerSeconds: 120,
       allowMultiTeamCaptain: false,
@@ -592,7 +574,7 @@
     }
 
     function getTeamQuotas(cfg = tournamentConfig) {
-      const h = (cfg.maxHommes !== undefined && cfg.maxHommes !== null) ? Number(cfg.maxHommes) : 7;
+      const h = (cfg.maxHommes !== undefined && cfg.maxHommes !== null) ? Number(cfg.maxHommes) : 6;
       const f = (cfg.maxFilles !== undefined && cfg.maxFilles !== null) ? Number(cfg.maxFilles) : 3;
       const g = (cfg.maxGardiens !== undefined && cfg.maxGardiens !== null) ? Number(cfg.maxGardiens) : 1;
       const total = Math.max(1, h + f + g);
@@ -793,7 +775,7 @@
           activated: true,
           uid: cred.user.uid
         }, { merge: true });
-        await ensureTournamentSetup("default", { nom: "Tournoi Fête Adulte", nbEquipes: 8, maxHommes: 7, maxFilles: 3, maxGardiens: 1, maxValeur: 50, timerSeconds: 120 });
+        await ensureTournamentSetup("default", { nom: "Tournoi Fête Adulte", nbEquipes: 8, maxHommes: 6, maxFilles: 3, maxGardiens: 1, maxValeur: 50, timerSeconds: 120 });
         window.closeModal('modal-first-admin');
       } catch (err) {
         alert("Erreur : " + err.message);
@@ -1313,7 +1295,7 @@
       const tRef = doc(db, "tournois", tId);
       const tSnap = await getDoc(tRef);
       const nbEq = Number(customData.nbEquipes) || 8;
-      const h = customData.maxHommes !== undefined ? Number(customData.maxHommes) : 7;
+      const h = customData.maxHommes !== undefined ? Number(customData.maxHommes) : 6;
       const f = customData.maxFilles !== undefined ? Number(customData.maxFilles) : 3;
       const g = customData.maxGardiens !== undefined ? Number(customData.maxGardiens) : 1;
       const totJ = h + f + g;
@@ -1493,7 +1475,6 @@
 
       unsubPlayers = onSnapshot(collection(db, "tournois", tId, "joueurs"), (snap) => {
         allPlayers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        populatePoolFilterDropdowns();
         updateNextRoundButtonState();
         updateTimerDisplayUI();
         renderBoard();
@@ -2220,7 +2201,7 @@
       const nom = prompt("Nom du nouveau tournoi :");
       if (!nom || !nom.trim()) return;
       const newId = "tournoi_" + Date.now();
-      await ensureTournamentSetup(newId, { nom: nom.trim(), nbEquipes: 8, maxHommes: 7, maxFilles: 3, maxGardiens: 1, maxValeur: 50, timerSeconds: 120 });
+      await ensureTournamentSetup(newId, { nom: nom.trim(), nbEquipes: 8, maxHommes: 6, maxFilles: 3, maxGardiens: 1, maxValeur: 50, timerSeconds: 120 });
       editingTournamentId = newId;
     };
 
@@ -2948,81 +2929,146 @@
       await updateDoc(doc(db, "tournois", activeTournamentId, "equipes", teamId), { couleur: newColor });
     };
 
-    // --- FILTRES DU BASSIN DE JOUEURS (POSTE, ÂGE, LATÉRALITÉ, COTE, VALEUR) ---
-    function populatePoolFilterDropdowns() {
-      const latSel = document.getElementById('filter-lateralite');
-      const coteSel = document.getElementById('filter-cote');
-      const valSel = document.getElementById('filter-valeur');
-      if (!latSel || !coteSel || !valSel) return;
+    // --- TRIS DU BASSIN DE JOUEURS (VALEUR, COTE, ÂGE, SEXE, LATÉRALITÉ) ---
+    let poolSortState = {
+      field: 'valeur', // 'valeur' | 'cote' | 'age' | 'sexe' | 'lateralite'
+      dir: 'desc'      // 'asc' | 'desc'
+    };
 
-      const prevLat = latSel.value;
-      const prevCote = coteSel.value;
-      const prevVal = valSel.value;
+    const SORT_LABELS = {
+      valeur: 'Valeur',
+      cote: 'Cote',
+      age: 'Âge',
+      sexe: 'Sexe',
+      lateralite: 'Latéralité'
+    };
 
-      const lats = Array.from(new Set(allPlayers.map(p => (p.lateralite || "").trim()).filter(Boolean))).sort();
-      const cotes = Array.from(new Set(allPlayers.map(p => (p.coteLabel || "").trim()).filter(Boolean))).sort();
-      const vals = Array.from(new Set(allPlayers.map(p => p.cote).filter(v => v !== undefined && v !== null && v !== ""))).sort((a, b) => Number(b) - Number(a));
-
-      latSel.innerHTML = `<option value="all">Latéralité : Toutes</option>` + lats.map(l => `<option value="${l}" ${prevLat === l ? 'selected' : ''}>Lat : ${l}</option>`).join('');
-      coteSel.innerHTML = `<option value="all">Cote : Toutes</option>` + cotes.map(c => `<option value="${c}" ${prevCote === c ? 'selected' : ''}>Cote : ${c}</option>`).join('');
-      valSel.innerHTML = `<option value="all">Valeur : Toutes</option>` + vals.map(v => `<option value="${v}" ${String(prevVal) === String(v) ? 'selected' : ''}>Valeur : ${v} pts</option>`).join('');
-    }
-
-    window.resetPoolFilters = () => {
-      document.getElementById('search-player').value = '';
-      document.getElementById('filter-poste').value = 'all';
-      document.getElementById('filter-lateralite').value = 'all';
-      document.getElementById('filter-cote').value = 'all';
-      document.getElementById('filter-valeur').value = 'all';
-      document.getElementById('filter-age-min').value = '';
-      document.getElementById('filter-age-max').value = '';
+    window.setPoolSort = (field) => {
+      if (poolSortState.field === field) {
+        poolSortState.dir = poolSortState.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        poolSortState.field = field;
+        // Par défaut : valeur décroissante (plus haute en premier), âge croissant (plus jeune en premier), sexe (filles en premier), cote/latéralité ascendant
+        if (field === 'valeur') poolSortState.dir = 'desc';
+        else poolSortState.dir = 'asc';
+      }
+      updateSortButtonsUI();
       renderBoard();
     };
 
-    document.getElementById('filter-poste').addEventListener('change', renderBoard);
-    document.getElementById('filter-lateralite').addEventListener('change', renderBoard);
-    document.getElementById('filter-cote').addEventListener('change', renderBoard);
-    document.getElementById('filter-valeur').addEventListener('change', renderBoard);
-    document.getElementById('filter-age-min').addEventListener('input', renderBoard);
-    document.getElementById('filter-age-max').addEventListener('input', renderBoard);
+    function updateSortButtonsUI() {
+      document.querySelectorAll('.sort-btn').forEach(btn => {
+        const f = btn.dataset.sort;
+        const isActive = f === poolSortState.field;
+        let arrow = '';
+        if (isActive) {
+          if (f === 'sexe') {
+            arrow = poolSortState.dir === 'asc' ? ' (F→H)' : ' (H→F)';
+          } else {
+            arrow = poolSortState.dir === 'asc' ? ' ↑' : ' ↓';
+          }
+        }
+        btn.textContent = `${SORT_LABELS[f]}${arrow}`;
+        btn.className = isActive
+          ? "sort-btn bg-red-600 text-white border border-red-700 text-[11px] font-bold px-2 py-1 rounded transition shadow-xs"
+          : "sort-btn bg-white hover:bg-gray-200 text-gray-800 border border-gray-300 text-[11px] font-semibold px-2 py-1 rounded transition";
+      });
+    }
+
     document.getElementById('search-player').addEventListener('input', renderBoard);
 
-    // --- AFFICHAGE DU TABLEAU (NOM COMPLET VISIBLE + COMPOSITION H/F/G + QUOTAS STRICTS) ---
+    function compareAvailablePlayers(a, b) {
+      const { field, dir } = poolSortState;
+      const mult = dir === 'asc' ? 1 : -1;
+
+      if (field === 'valeur') {
+        const diff = (Number(a.cote) || 0) - (Number(b.cote) || 0);
+        if (diff !== 0) return diff * mult;
+      } else if (field === 'cote') {
+        const cA = (a.coteLabel || '').trim();
+        const cB = (b.coteLabel || '').trim();
+        if (cA !== cB) {
+          if (!cA) return 1;
+          if (!cB) return -1;
+          return cA.localeCompare(cB, 'fr', { numeric: true, sensitivity: 'base' }) * mult;
+        }
+      } else if (field === 'age') {
+        const ageA = parseFloat(a.age);
+        const ageB = parseFloat(b.age);
+        const validA = !isNaN(ageA);
+        const validB = !isNaN(ageB);
+        if (validA && validB && ageA !== ageB) return (ageA - ageB) * mult;
+        if (validA !== validB) return validA ? -1 : 1;
+      } else if (field === 'sexe') {
+        // 'asc' => Filles en premier (fille=1, gars=2, gardien=3) | 'desc' => Hommes en premier
+        const rankAsc = { fille: 1, gars: 2, gardien: 3 };
+        const rankDesc = { gars: 1, fille: 2, gardien: 3 };
+        const map = dir === 'asc' ? rankAsc : rankDesc;
+        const rA = map[a.poste] || 9;
+        const rB = map[b.poste] || 9;
+        if (rA !== rB) return rA - rB;
+      } else if (field === 'lateralite') {
+        const lA = (a.lateralite || '').trim();
+        const lB = (b.lateralite || '').trim();
+        if (lA !== lB) {
+          if (!lA) return 1;
+          if (!lB) return -1;
+          return lA.localeCompare(lB, 'fr', { sensitivity: 'base' }) * mult;
+        }
+      }
+
+      // Tri secondaire : valeur la plus élevée en premier
+      return (Number(b.cote) || 0) - (Number(a.cote) || 0);
+    }
+
+    // --- AFFICHAGE DU TABLEAU ---
     function createPlayerCard(p, pickOrderNum = null, isFirstInList = false, isInsideTeam = false) {
       const isAdmin = currentUserProfile?.role === 'admin';
       
+      // Couleurs : Hommes = Bleu, Filles = Rose, Gardiens = Jaune
       const cardThemes = {
         gars: {
           cardBg: 'bg-blue-50 border-blue-300 hover:border-blue-500',
           badge: 'bg-blue-600 text-white border-blue-700',
           nameColor: 'text-blue-950',
-          subColor: 'text-blue-700',
-          label: 'H'
+          subColor: 'text-blue-700'
         },
         fille: {
           cardBg: 'bg-pink-50 border-pink-300 hover:border-pink-500',
           badge: 'bg-pink-600 text-white border-pink-700',
           nameColor: 'text-pink-950',
-          subColor: 'text-pink-700',
-          label: 'F'
+          subColor: 'text-pink-700'
         },
         gardien: {
-          cardBg: 'bg-lime-100 border-lime-500 hover:border-lime-600',
-          badge: 'bg-lime-500 text-gray-950 border-lime-600',
+          cardBg: 'bg-yellow-50 border-yellow-400 hover:border-yellow-500',
+          badge: 'bg-yellow-400 text-gray-950 border-yellow-500',
           nameColor: 'text-gray-950',
-          subColor: 'text-lime-900',
-          label: 'G'
+          subColor: 'text-amber-800'
         }
       };
 
       const theme = cardThemes[p.poste] || cardThemes.gars;
 
+      // Badge coloré :
+      // - Homme/Fille : affiche directement la cote (ex: A, B, F1...) sans le mot "Cote", ou rien si pas de cote
+      // - Gardien : conserve le "G" (et affiche sa cote s'il en a une, ex: "G • A" ou "G")
+      const coteTxt = (p.coteLabel || '').trim();
+      let badgeContent = '';
+      if (p.poste === 'gardien') {
+        badgeContent = coteTxt ? `G • ${coteTxt}` : 'G';
+      } else {
+        badgeContent = coteTxt;
+      }
+
+      const badgeHtml = badgeContent
+        ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${theme.badge}">${badgeContent}</span>`
+        : '';
+
       const displayName = (p.prenom || p.nomFamille) ? `${p.prenom || ''} ${p.nomFamille || ''}`.trim() : p.nom;
       const subDetails = [];
-      if (p.coteLabel) subDetails.push(`Cote: ${p.coteLabel}`);
       if (p.age) subDetails.push(`${p.age} ans`);
       if (p.lateralite) subDetails.push(`Lat: ${p.lateralite}`);
-      if (p.equipeId && p.draftRound) subDetails.push(`R#${p.draftRound}`);
+      // On n'affiche plus "R#1" dans le sous-titre puisque le carré noir #1 à gauche l'indique déjà
       const subLine = subDetails.join(' • ');
 
       const hasComment = p.commentaire && p.commentaire.trim() !== "";
@@ -3059,20 +3105,12 @@
         ? `<span class="text-[10px] font-black bg-gray-800 text-white px-1.5 py-0.5 rounded shrink-0">#${pickOrderNum}</span>`
         : '';
 
-      // Dans les équipes, le nom complet s'affiche sans être coupé ("whitespace-normal break-words leading-tight")
-      const nameWrapClass = isInsideTeam
-        ? `text-xs font-bold ${theme.nameColor} whitespace-normal break-words leading-tight`
-        : `text-xs font-bold ${theme.nameColor} whitespace-normal break-words leading-tight`;
-
       card.innerHTML = `
         <div class="flex items-start gap-1.5 min-w-0 flex-1">
-          <div class="flex items-center gap-1 shrink-0 mt-0.5">
-            ${pickNumBadgeHtml}
-            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${theme.badge}">${theme.label}</span>
-          </div>
+          ${(pickNumBadgeHtml || badgeHtml) ? `<div class="flex items-center gap-1 shrink-0 mt-0.5">${pickNumBadgeHtml}${badgeHtml}</div>` : ''}
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1 flex-wrap">
-              <span class="${nameWrapClass}">${displayName}</span>
+              <span class="text-xs font-bold ${theme.nameColor} whitespace-normal break-words leading-tight">${displayName}</span>
               ${commentIndicatorHtml}
             </div>
             ${subLine ? `<div class="text-[10px] font-medium ${theme.subColor} mt-0.5">${subLine}</div>` : ''}
@@ -3087,18 +3125,8 @@
     }
 
     function renderBoard() {
-      const filterPoste = document.getElementById('filter-poste').value;
-      const filterLat = document.getElementById('filter-lateralite').value;
-      const filterCote = document.getElementById('filter-cote').value;
-      const filterValeur = document.getElementById('filter-valeur').value;
-      const ageMinRaw = document.getElementById('filter-age-min').value;
-      const ageMaxRaw = document.getElementById('filter-age-max').value;
-      const ageMin = ageMinRaw !== '' ? Number(ageMinRaw) : null;
-      const ageMax = ageMaxRaw !== '' ? Number(ageMaxRaw) : null;
       const searchTxt = document.getElementById('search-player').value.toLowerCase();
       const isAdmin = currentUserProfile?.role === 'admin';
-
-      const sortByHighestValue = (a, b) => (Number(b.cote) || 0) - (Number(a.cote) || 0);
 
       const sortByDraftRound = (a, b) => {
         const rA = Number(a.draftRound) || 999;
@@ -3112,22 +3140,10 @@
 
       const available = allPlayers
         .filter(p => !p.equipeId)
-        .filter(p => filterPoste === 'all' || p.poste === filterPoste)
-        .filter(p => filterLat === 'all' || (p.lateralite || '').trim() === filterLat)
-        .filter(p => filterCote === 'all' || (p.coteLabel || '').trim() === filterCote)
-        .filter(p => filterValeur === 'all' || String(p.cote) === String(filterValeur))
-        .filter(p => {
-          if (ageMin === null && ageMax === null) return true;
-          const pAge = parseFloat(p.age);
-          if (isNaN(pAge)) return false;
-          if (ageMin !== null && pAge < ageMin) return false;
-          if (ageMax !== null && pAge > ageMax) return false;
-          return true;
-        })
         .filter(p => p.nom.toLowerCase().includes(searchTxt))
-        .sort(sortByHighestValue);
+        .sort(compareAvailablePlayers);
 
-      document.getElementById('pool-count').textContent = `${available.length}/${allPlayers.filter(p => !p.equipeId).length}`;
+      document.getElementById('pool-count').textContent = available.length;
       available.forEach((p, idx) => poolList.appendChild(createPlayerCard(p, null, idx < 2, false)));
 
       const grid = document.getElementById('teams-grid');
@@ -3164,11 +3180,6 @@
         col.style.border = `2px solid ${teamColor}`;
         col.dataset.teamId = team.id;
 
-        // Affichage optimisé :
-        // Ligne 1 : Équipe #1 + Masse salariale / Vider
-        // Ligne 2 : Nom du capitaine
-        // Ligne 3 : Pick / Statut ronde
-        // Ligne 4 : Composition H : 2/7  F : 1/3  G : 0/1  (Total)
         col.innerHTML = `
           <div class="p-3 border-b border-gray-200 rounded-t-xl space-y-1.5" style="background: linear-gradient(135deg, ${teamColor}26 0%, #ffffff 100%); border-top: 5px solid ${teamColor};">
             <div class="flex justify-between items-start gap-2">
@@ -3198,9 +3209,9 @@
 
             <div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-gray-200 font-bold">
               <div class="flex items-center gap-2">
-                <span class="${nbGars >= quotas.maxHommes ? 'text-emerald-700' : 'text-blue-800'}">H : ${nbGars}/${quotas.maxHommes}</span>
-                <span class="${nbFilles >= quotas.maxFilles ? 'text-emerald-700' : 'text-pink-800'}">F : ${nbFilles}/${quotas.maxFilles}</span>
-                <span class="${nbGard >= quotas.maxGardiens ? 'text-emerald-700' : 'text-lime-900'}">G : ${nbGard}/${quotas.maxGardiens}</span>
+                <span class="${nbGars >= quotas.maxHommes ? 'text-emerald-700' : 'text-blue-700'}">H : ${nbGars}/${quotas.maxHommes}</span>
+                <span class="${nbFilles >= quotas.maxFilles ? 'text-emerald-700' : 'text-pink-700'}">F : ${nbFilles}/${quotas.maxFilles}</span>
+                <span class="px-1.5 py-0.5 rounded bg-yellow-200 text-gray-950 border border-yellow-400">G : ${nbGard}/${quotas.maxGardiens}</span>
               </div>
               <span class="text-gray-700">${roster.length}/${quotas.totalPlayers}</span>
             </div>
