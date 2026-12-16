@@ -54,29 +54,6 @@
         <button type="submit" id="login-submit-btn" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Se connecter</button>
       </form>
 
-      <!-- ÉTAPE PREMIÈRE CONNEXION -->
-      <form id="step2-setup-form" class="hidden space-y-4 border-t border-gray-200 pt-4">
-        <div class="bg-gray-100 border border-gray-300 rounded-lg p-3 text-xs text-gray-800">
-          Bienvenue <strong id="setup-welcome-name"></strong> ! Définis ton mot de passe personnel pour activer ton accès.
-        </div>
-        <div>
-          <label class="block text-xs uppercase font-semibold text-gray-600 mb-1">Ton nom affiché</label>
-          <input type="text" id="setup-name" required class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-600" />
-        </div>
-        <div>
-          <label class="block text-xs uppercase font-semibold text-gray-600 mb-1">Nouveau mot de passe (min. 6 caractères)</label>
-          <input type="password" id="setup-pass1" required minlength="6" autocomplete="new-password" placeholder="••••••••" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-600" />
-        </div>
-        <div>
-          <label class="block text-xs uppercase font-semibold text-gray-600 mb-1">Confirmer le mot de passe</label>
-          <input type="password" id="setup-pass2" required minlength="6" autocomplete="new-password" placeholder="••••••••" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-600" />
-        </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="cancelFirstSetup()" class="px-3 py-2 rounded-lg text-xs text-gray-600 hover:text-gray-900 border border-gray-300">Annuler</button>
-          <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Activer mon compte</button>
-        </div>
-      </form>
-
       <!-- INITIALISATION PREMIER ADMIN -->
       <div id="first-admin-box" class="hidden border-t border-gray-200 pt-4">
         <p class="text-xs text-gray-600 mb-2">Configuration initiale : Aucun administrateur détecté.</p>
@@ -98,6 +75,41 @@
         <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-lg text-xs">Créer l'Admin</button>
       </form>
       <button onclick="closeModal('modal-first-admin')" class="w-full text-xs text-gray-500 hover:text-gray-800">Annuler</button>
+    </div>
+  </div>
+
+  <!-- MODAL PREMIÈRE CONNEXION CAPITAINE / USAGER -->
+  <div id="modal-first-connection" class="fixed inset-0 bg-black/65 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white border border-gray-300 rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-gray-200 pb-3">
+        <div>
+          <h3 class="font-bold text-lg text-gray-900">🔑 Première connexion</h3>
+          <p class="text-xs text-gray-500">Entre ton courriel autorisé et choisis ton mot de passe.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-first-connection')" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
+      </div>
+
+      <form id="first-connection-modal-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs uppercase font-semibold text-gray-600 mb-1">Ton courriel</label>
+          <input type="email" id="fc-email" required autocomplete="email" placeholder="ton.courriel@exemple.com" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-600" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-gray-600 mb-1">Nouveau mot de passe (min. 6 caractères)</label>
+          <input type="password" id="fc-pass1" required minlength="6" autocomplete="new-password" placeholder="••••••••" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-600" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-gray-600 mb-1">Confirmer le mot de passe</label>
+          <input type="password" id="fc-pass2" required minlength="6" autocomplete="new-password" placeholder="••••••••" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-600" />
+        </div>
+
+        <p id="fc-error" class="text-red-700 text-xs hidden bg-red-50 border border-red-300 p-2.5 rounded-lg"></p>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-first-connection')" class="px-4 py-2.5 rounded-lg text-xs font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300">Annuler</button>
+          <button type="submit" id="fc-submit-btn" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs uppercase tracking-wide transition">Activer mon compte</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -659,61 +671,111 @@
       return null;
     }
 
-    // --- CONNEXION UNIFIÉE ---
+    // --- CONNEXION UNIFIÉE & FENÊTRE PREMIÈRE CONNEXION ---
     window.cancelFirstSetup = () => {
-      document.getElementById('step2-setup-form').classList.add('hidden');
-      document.getElementById('login-main-form').classList.remove('hidden');
-      document.getElementById('first-connection-cta-btn').classList.remove('hidden');
+      window.closeModal('modal-first-connection');
       document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('fc-error').classList.add('hidden');
     };
 
-    window.startFirstConnectionFlow = async () => {
-      const emailInput = document.getElementById('login-email');
-      const errEl = document.getElementById('auth-error');
+    window.startFirstConnectionFlow = () => {
+      const loginEmailVal = document.getElementById('login-email').value.trim().toLowerCase();
+      document.getElementById('first-connection-modal-form').reset();
+      document.getElementById('fc-error').classList.add('hidden');
+      if (loginEmailVal) {
+        document.getElementById('fc-email').value = loginEmailVal;
+      }
+      const modal = document.getElementById('modal-first-connection');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (loginEmailVal) {
+        document.getElementById('fc-pass1').focus();
+      } else {
+        document.getElementById('fc-email').focus();
+      }
+    };
+
+    document.getElementById('first-connection-modal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('fc-email').value.trim().toLowerCase();
+      const p1 = document.getElementById('fc-pass1').value;
+      const p2 = document.getElementById('fc-pass2').value;
+      const errEl = document.getElementById('fc-error');
+      const btn = document.getElementById('fc-submit-btn');
+
       errEl.classList.add('hidden');
 
-      let email = emailInput.value.trim().toLowerCase();
-      if (!email) {
-        const prompted = prompt("Entre le courriel autorisé par l'administrateur pour ta première connexion :");
-        if (!prompted || !prompted.trim()) return;
-        email = prompted.trim().toLowerCase();
-        emailInput.value = email;
-      }
-
-      const restrictionMsg = await checkAccessRestrictions(email);
-      if (restrictionMsg) {
-        errEl.textContent = restrictionMsg;
+      if (p1 !== p2) {
+        errEl.textContent = "Les deux mots de passe ne correspondent pas.";
         errEl.classList.remove('hidden');
         return;
       }
 
+      btn.disabled = true;
+      btn.textContent = "Activation en cours...";
+
       try {
-        const inviteSnap = await getDoc(doc(db, "invites", email));
-        if (!inviteSnap.exists()) {
-          errEl.textContent = "Ce courriel n'est pas encore autorisé. Demande à l'administrateur de l'ajouter dans le menu Usagers.";
+        const restrictionMsg = await checkAccessRestrictions(email);
+        if (restrictionMsg) {
+          errEl.textContent = restrictionMsg;
           errEl.classList.remove('hidden');
-          return;
-        }
-        if (inviteSnap.data().activated) {
-          errEl.textContent = "Ce compte est déjà activé ! Entre simplement ton mot de passe et clique sur « Se connecter ».";
-          errEl.classList.remove('hidden');
-          document.getElementById('login-password').focus();
           return;
         }
 
-        pendingAuthEmail = email;
-        pendingInviteData = inviteSnap.data();
-        document.getElementById('login-main-form').classList.add('hidden');
-        document.getElementById('first-connection-cta-btn').classList.add('hidden');
-        document.getElementById('step2-setup-form').classList.remove('hidden');
-        document.getElementById('setup-welcome-name').textContent = pendingInviteData.nom;
-        document.getElementById('setup-name').value = pendingInviteData.nom;
-        document.getElementById('setup-pass1').focus();
+        const inviteSnap = await getDoc(doc(db, "invites", email));
+        if (!inviteSnap.exists()) {
+          errEl.textContent = "Ce courriel n'est pas autorisé. Demande à l'administrateur de l'ajouter dans le menu Usagers.";
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const inviteData = inviteSnap.data();
+        if (inviteData.activated) {
+          errEl.textContent = "Ce compte est déjà activé ! Ferme cette fenêtre et connecte-toi avec ton mot de passe.";
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const remember = document.getElementById('remember-me').checked;
+        await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+        if (remember) {
+          localStorage.setItem("repechage_saved_email", email);
+        }
+
+        const nom = inviteData.nom || email.split('@')[0];
+        const cred = await createUserWithEmailAndPassword(auth, email, p1);
+        await updateProfile(cred.user, { displayName: nom });
+
+        const assignedRole = inviteData.isAdmin ? "admin" : "capitaine";
+
+        await setDoc(doc(db, "users", cred.user.uid), {
+          uid: cred.user.uid,
+          email,
+          nom,
+          role: assignedRole,
+          equipeId: inviteData.equipeId || null,
+          couleur: inviteData.couleur || "#3b82f6"
+        });
+
+        await updateDoc(doc(db, "invites", email), {
+          activated: true,
+          uid: cred.user.uid,
+          nom
+        });
+
+        window.closeModal('modal-first-connection');
       } catch (err) {
-        errEl.textContent = "Erreur lors de la vérification du courriel : " + err.message;
+        if (err.code === 'auth/email-already-in-use') {
+          errEl.textContent = "Ce courriel possède déjà un compte. Connecte-toi directement sur l'écran principal.";
+        } else {
+          errEl.textContent = err.message;
+        }
         errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Activer mon compte";
       }
-    };
+    });
 
     document.getElementById('login-main-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -724,6 +786,12 @@
       const btn = document.getElementById('login-submit-btn');
 
       errEl.classList.add('hidden');
+
+      if (!password) {
+        window.startFirstConnectionFlow();
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = "Connexion...";
 
@@ -742,24 +810,6 @@
           localStorage.removeItem("repechage_saved_email");
         }
 
-        if (!password) {
-          const inviteSnap = await getDoc(doc(db, "invites", email));
-          if (inviteSnap.exists() && !inviteSnap.data().activated) {
-            pendingAuthEmail = email;
-            pendingInviteData = inviteSnap.data();
-            document.getElementById('login-main-form').classList.add('hidden');
-            document.getElementById('first-connection-cta-btn').classList.add('hidden');
-            document.getElementById('step2-setup-form').classList.remove('hidden');
-            document.getElementById('setup-welcome-name').textContent = pendingInviteData.nom;
-            document.getElementById('setup-name').value = pendingInviteData.nom;
-            return;
-          } else {
-            errEl.textContent = "Entre ton mot de passe (ou vérifie que l'administrateur a bien autorisé ton courriel).";
-            errEl.classList.remove('hidden');
-            return;
-          }
-        }
-
         await signInWithEmailAndPassword(auth, email, password);
       } catch (err) {
         errEl.textContent = "Courriel ou mot de passe incorrect.";
@@ -767,46 +817,6 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Se connecter";
-      }
-    });
-
-    document.getElementById('step2-setup-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const nom = document.getElementById('setup-name').value.trim();
-      const p1 = document.getElementById('setup-pass1').value;
-      const p2 = document.getElementById('setup-pass2').value;
-      const errEl = document.getElementById('auth-error');
-      errEl.classList.add('hidden');
-
-      if (p1 !== p2) {
-        errEl.textContent = "Les deux mots de passe ne correspondent pas.";
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, pendingAuthEmail, p1);
-        await updateProfile(cred.user, { displayName: nom });
-
-        const assignedRole = pendingInviteData?.isAdmin ? "admin" : "capitaine";
-
-        await setDoc(doc(db, "users", cred.user.uid), {
-          uid: cred.user.uid,
-          email: pendingAuthEmail,
-          nom,
-          role: assignedRole,
-          equipeId: pendingInviteData?.equipeId || null,
-          couleur: pendingInviteData?.couleur || "#3b82f6"
-        });
-
-        await updateDoc(doc(db, "invites", pendingAuthEmail), {
-          activated: true,
-          uid: cred.user.uid,
-          nom
-        });
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
       }
     });
 
