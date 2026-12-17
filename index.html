@@ -238,7 +238,7 @@
 
       <!-- BOUTON MON PROFIL (POUR CAPITAINE) -->
       <button type="button" id="captain-profile-btn" onclick="openProfileModal()" class="hidden bg-gray-800 hover:bg-gray-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm inline-flex items-center gap-1.5 transition">
-        <span>👤 Mon profil</span>
+        <span>👤 Éditer ton profil</span>
       </button>
 
       <!-- MENU DÉROULANT "GESTION" (ADMIN SEULEMENT) -->
@@ -977,8 +977,16 @@
     function applyRolePermissionsUI(isAdmin) {
       document.getElementById('admin-round-controls').classList.toggle('hidden', !isAdmin);
       document.getElementById('admin-timer-controls').classList.toggle('hidden', !isAdmin);
+      const gestionWrapper = document.getElementById('gestion-dropdown-wrapper');
+      if (gestionWrapper) {
+        gestionWrapper.classList.toggle('hidden', !isAdmin);
+        gestionWrapper.style.display = isAdmin ? '' : 'none';
+      }
       const capProfBtn = document.getElementById('captain-profile-btn');
-      if (capProfBtn) capProfBtn.classList.toggle('hidden', isAdmin);
+      if (capProfBtn) {
+        capProfBtn.classList.toggle('hidden', isAdmin);
+        capProfBtn.style.display = isAdmin ? 'none' : 'inline-flex';
+      }
 
       document.querySelectorAll('.admin-only-el').forEach(el => {
         el.classList.toggle('hidden', !isAdmin);
